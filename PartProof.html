@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PartProof · The second-life bench</title><style>:root{color-scheme:dark;--black:#141a16;--card:#202820;--line:#3d4a3e;--cream:#f3f0e2;--muted:#b7c0ad;--acid:#eaff69;--hot:#ff9e86;--watch:#ffd18d;font-family:system-ui,sans-serif;background:var(--black);color:var(--cream)}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#2c3b25 0%,transparent 48%),var(--black)}header{display:flex;justify-content:space-between;align-items:center;padding:17px max(5vw,16px);border-bottom:1px solid var(--line);gap:10px}.brand{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:840;letter-spacing:-.05em}.tag,.kicker,footer,.floor span{font:650 11px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.10em;color:var(--muted)}.tag{display:flex;align-items:center;gap:6px}.tag i{background:var(--acid);width:6px;height:6px;border-radius:10px}main{max-width:1260px;margin:auto;padding:0 5vw}.hero{padding:42px 0 29px;display:flex;align-items:center;justify-content:space-between}.hero h1{font-size:clamp(53px,8.8vw,130px);letter-spacing:-.087em;line-height:.84;margin:13px 0 16px}.hero h1 em{font-style:normal;color:var(--acid)}.hero p:not(.kicker),.panelhead p:not(.kicker),.workflow p{color:var(--muted);max-width:49ch;font-size:14px;line-height:1.55}.kicker{color:var(--acid);margin:0}.stamp{border:1px solid #d5ef6877;color:var(--acid);width:177px;height:177px;border-radius:50%;display:grid;place-items:center;align-content:center;transform:rotate(12deg);gap:6px;margin-right:8%}.stamp span{text-align:center;font-size:16px;line-height:1.1;font-weight:900;letter-spacing:-.05em}.workflow{display:flex;justify-content:space-between;align-items:center;border-block:1px solid var(--line);padding:11px 0;gap:12px}.picker{display:flex;gap:10px;align-items:center}.workflow p{margin:0;text-align:right;font-size:12px}button,select{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--cream);background:#263326;padding:9px 11px}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}button:hover{border-color:var(--acid)}.layout{margin-top:13px;display:grid;grid-template-columns:0.92fr 1.08fr;gap:12px}.panel{min-width:0;background:linear-gradient(145deg,#29352a,#1b231d 65%);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:17px 17px 13px}.panelhead p:not(.kicker){margin:6px 0 0}.panelhead h2{margin:7px 0 0;font-size:clamp(22px,3vw,34px);line-height:1.05;letter-spacing:-.056em}.parts{display:grid;grid-template-columns:1fr;gap:6px;padding:0 17px 12px}.parts button{text-align:left;font-size:13px}.parts button[aria-pressed=true]{background:var(--acid);color:#1f2817;border-color:var(--acid);font-weight:770}.floor{position:relative;display:grid;place-items:center;padding:6px 12px 19px;background:#172119;border-top:1px solid var(--line);isolation:isolate}.grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#7e9b7e22 1px,transparent 1px),linear-gradient(90deg,#7e9b7e22 1px,transparent 1px);background-size:19px 19px;mask-image:radial-gradient(ellipse,black,transparent 90%)}.floor svg{width:100%;max-width:365px;height:178px}.floor text{font:9px ui-monospace,monospace;fill:var(--muted)}.ruler{stroke:#66916d;stroke-dasharray:3 5;fill:none}.partshape{fill:#4a612e77;stroke:var(--acid);stroke-width:2}.mismatch .partshape{stroke:var(--hot);fill:#91534455}.verify .partshape{stroke:var(--watch);fill:#77614666}.outcome{font-size:13px;font-weight:730;color:var(--acid);margin:6px 0}.outcome.mismatch,.fail{color:var(--hot)}.outcome.verify,.missing{color:var(--watch)}.pass{color:var(--acid)}table{width:calc(100% - 34px);margin:0 17px;border-collapse:collapse;font-size:13px;text-align:left}th,td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}th{font:650 10px ui-monospace,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}td small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 17px 7px}.metrics div{background:#131d15;border:1px solid var(--line);padding:8px;border-radius:6px}.metrics strong{font-size:23px;display:block;letter-spacing:-.055em}.metrics span,.footnote,#download{font-size:11px;color:var(--muted);display:block;line-height:1.4}.metrics .empty{grid-column:1/-1;color:var(--muted);font-size:12px}.footnote{margin:0 17px 8px}#save{margin:1px 17px 12px;color:var(--acid);font-size:12px}#download{margin:0 17px 8px}footer{display:flex;justify-content:space-between;gap:10px;margin:16px 0 20px}@media(max-width:720px){.hero{padding:32px 0 14px}.stamp{width:105px;height:105px;margin-right:2%}.stamp span{font-size:10px}.stamp svg{width:42px;height:42px}.layout{grid-template-columns:1fr}.floor svg{height:146px}.workflow{align-items:flex-start;flex-direction:column;gap:5px}.workflow p{text-align:left}}@media(max-width:390px){main{padding:0 11px}.tag{font-size:9px}.stamp{display:none}.metrics strong{font-size:20px}footer{display:grid}}
+#verify:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;margin:9px 17px;padding:8px}#verify label{font-size:11px;width:100%;color:var(--muted)}#verify input,#verify select,#verify button{font:inherit;font-size:12px;padding:6px 7px;background:#1a271b;color:var(--cream);border:1px solid var(--line);border-radius:6px;min-width:0}#verify input{width:128px}#verify p{color:var(--muted);font-size:11px;margin:0;width:100%}.sr{position:absolute;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}.handles .panelhead p:not(.kicker){max-width:45ch}.handle-note{margin-top:14px}.handle-note a,#save-handle{color:var(--acid)}#save-handle{margin:0 17px 9px}#handleform{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:14px 17px}#handleform label{width:100%;font-size:12px;color:var(--muted)}#handleform input,#handleform button{font:inherit;font-size:12px;padding:7px;background:#1a271b;color:var(--cream);border:1px solid var(--line);border-radius:6px}#handleform input{width:100px}#handle-result{min-height:1.75em}
+</style><body>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true"><rect width="35" height="35" rx="8" fill="#eaff69"/><path d="M10 19a8 8 0 0 1 13-7l3 3m0-5v5h-5m4 1a8 8 0 0 1-13 7l-3-3m0 5v-5h5" fill="none" stroke="#1b2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> PartProof</div><span class="tag"><i></i> Offline / demo inventory</span></header>
+<main><section class="hero"><div><p class="kicker">THE SECOND-LIFE BENCH / 001</p><h1>Looks right.<br><em>Does it fit?</em></h1><p>Give school makerspace parts a second life. Compare a salvaged spare against the dimensions and evidence that decide whether it’s worth keeping.</p></div><div class="stamp"><span>REPAIR<br>BEFORE<br>REPLACE</span><svg width="74" height="74" viewBox="0 0 80 80" aria-hidden="true"><path d="M20 39h41M40 19v41M24 24l32 32m-32 0 32-32" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" stroke-dasharray="3 5"/></svg></div></section>
+<div class="workflow"><label class="picker"><span class="kicker">01 / REPAIR CASE</span><select id="device"></select></label><p>Fixture examples only. No live prices, stock or field measurements.</p></div>
+<section class="layout handles" id="handles" hidden>
+<section class="panel"><div class="panelhead"><p class="kicker">02 / MEASURE THE DRAWER</p><h2>One number. Two look-alikes.</h2><p>Measure from the centre of one fixing hole to the centre of the other (not the full handle length).</p></div>
+<div class="floor"><div class="grid"></div><svg viewBox="0 0 320 150" role="img" aria-label="Handle with distance arrow between both screw centres"><g class="partshape"><path d="M75 101v-38q0-24 24-24h122q24 0 24 24v38h-22V66q0-5-5-5H102q-5 0-5 5v35z"/><circle cx="86" cy="96" r="4"/><circle cx="234" cy="96" r="4"/></g><path class="ruler" d="M86 110v20m148-20v20M86 122h148m-148 0 8-4m-8 4 8 4m140-4-8-4m8 4-8 4"/></svg><span>CENTRE TO CENTRE / NOT TO SCALE</span></div>
+<form id="handleform"><label for="spacing">Measured hole spacing (mm)</label><input id="spacing" type="number" step="any" min="0.1" max="2000" required placeholder="e.g. 96"><button>Check measurement</button><button type="button" id="sample-spacing">Try 96 mm sample</button><button type="button" id="reset-spacing">Reset</button></form></section>
+<section class="panel proof"><div class="panelhead"><p class="kicker">03 / COMPARE</p><h2>Which one lines up?</h2><p id="handle-result" role="status"></p></div>
+<table><thead><tr><th>Illustrative spare</th><th>Screw centres</th><th>Spacing check</th></tr></thead><tbody id="handle-evidence"></tbody></table>
+<p class="footnote handle-note">This checks nominal spacing only; it does not confirm screw size, length, clearance, or real fit. Example spacings are documented in the <a href="https://www.ikea.com/ch/en/cat/kitchen-knobs-handles-16298/">IKEA guide</a>; these candidates are not actual listings.</p><button id="save-handle">↓ Download handle receipt</button><p class="footnote" id="handle-download" role="status"></p></section></section>
+<div class="layout" id="legacy"><section class="panel"><div class="panelhead"><p class="kicker">02 / SALVAGE DRAWER</p><h2>Choose a candidate.</h2><p id="subtitle"></p></div><div id="parts" class="parts" role="group" aria-label="Spare candidates"></div><div class="floor"><div class="grid"></div><svg id="figure" viewBox="0 0 320 180" role="img"></svg><span>SCHEMATIC / NOT TO SCALE</span></div></section>
+<section class="panel proof"><div class="panelhead"><p class="kicker">03 / THE PROOF</p><div id="outcome" class="outcome" role="status"></div><h2 id="pname"></h2></div>
+<table><thead><tr><th>Requirement</th><th>Target</th><th>Candidate</th></tr></thead><tbody id="evidence"></tbody></table><form id="verify" hidden><label id="measurelabel" for="measurement"></label><input id="measurement" required><label class="sr" for="method">Measurement source</label><select required id="method"><option value="">Record method</option><option>Caliper</option><option>Depth gauge</option><option>Thread gauge</option><option>Stamp / label</option></select><button type="submit">Record locally</button><button type="button" class="forget" id="forget">Clear</button><p id="measurementMsg" role="status"></p></form>
+<div id="metrics" class="metrics"></div><div class="footnote" id="footnote"></div><button id="save">↓ Download bench receipt</button><span id="download" role="status"></span></section></div><footer><span>PARTPROOF / GENHACKS</span><span>Illustrative mechanical fit screening. A staff member must confirm real measurements and suitability.</span></footer></main>
+<script>((root)=>{
+const cases=[
+ {id:'knob',name:'Bench dial',subtitle:'Broken control knob',item:'Push-on dial',mass:14,replacement:7.5,labor:1.5,requirements:[['Profile','D-shaft'],['Bore','6 mm'],['Insertion depth','≥ 12 mm'],['Outside diameter','≤ 29 mm']],stock:[
+ ['D-06 · Salvaged dial',0,13,['D-shaft',6,14,27],['Profile outline','Caliper','Depth gauge','Caliper']],
+ ['R-06 · Look-alike dial',0,12,['Round',6,14,27],['Profile outline','Caliper','Depth gauge','Caliper']],
+ ['U-06 · Unmarked dial',0,12,['D-shaft',6,null,27],['Profile outline','Caliper','Not recorded','Caliper']]
+ ],passes:[(v)=>v==='D-shaft',(v)=>v===6,(v)=>v>=12,(v)=>v<=29],unit:['',' mm',' mm',' mm']},
+ {id:'foot',name:'Project enclosure',subtitle:'Missing rubber foot',item:'Screw-on bumper',mass:8,replacement:4.2,labor:1,requirements:[['Mount','M3'],['Outside diameter','≤ 14 mm'],['Height','8 mm'],['Contact face','Rubber']],stock:[
+ ['RF-08 · Salvaged bumper',0,7,['M3',13,8,'Rubber'],['Thread gauge','Caliper','Caliper','Material label']],
+ ['RF-10 · Look-alike bumper',0,8,['M3',13,10,'Rubber'],['Thread gauge','Caliper','Caliper','Material label']],
+ ['RF-U · Unmarked bumper',0,7,[null,13,8,'Rubber'],['Not recorded','Caliper','Caliper','Material label']]
+ ],passes:[v=>v==='M3',v=>v<=14,v=>v===8,v=>v==='Rubber'],unit:['',' mm',' mm','']},
+ {id:'wheel',name:'Mini parts cart',subtitle:'Cracked caster',item:'Stem caster',mass:83,replacement:12,labor:2,requirements:[['Stem','8 mm'],['Socket depth needed','≤ 22 mm'],['Wheel diameter','40 mm'],['Load rating','≥ 15 kg']],stock:[
+ ['C-40 · Salvaged caster',0,80,[8,20,40,18],['Caliper','Depth gauge','Caliper','Stamped rating']],
+ ['C-50 · Look-alike caster',0,95,[8,20,50,18],['Caliper','Depth gauge','Caliper','Stamped rating']],
+ ['C-U · Unrated caster',0,81,[8,20,40,null],['Caliper','Depth gauge','Caliper','Not recorded']]
+ ],passes:[v=>v===8,v=>v<=22,v=>v===40,v=>v>=15],unit:[' mm',' mm',' mm',' kg']}
+];
+function check(c,p){
+ const rows=c.requirements.map(([key,need],i)=>{
+  const raw=p[3][i],source=p[4][i];const valid=raw!==null&&raw!==undefined&&source==='Not recorded'?false:raw!==null&&raw!==undefined;
+  return {key,need,actual:valid?(raw+c.unit[i]):'Unverified',source,state:!valid?'missing':c.passes[i](raw)?'pass':'fail'};
+ });
+ return {rows,verdict:rows.some(r=>r.state==='fail')?'mismatch':rows.some(r=>r.state==='missing')?'verify':'match'};
+}
+function withEvidence(c,p,records={}){
+ const row=p[3].slice(), sources=p[4].slice();
+ for(const [key,r] of Object.entries(records)){
+  const i=+key;if(!Number.isInteger(i)||i<0||i>=row.length||row[i]!==null||!r||!['Caliper','Depth gauge','Thread gauge','Stamp / label'].includes(r.method))continue;
+  const raw=String(r.value??'').trim();
+  if(!raw)continue;
+  if(c.unit[i]){const n=Number(raw);if(!Number.isFinite(n)||n<=0||n>5000)continue;row[i]=n;}
+  else {if(!/^[A-Za-z0-9 ._-]{1,24}$/.test(raw))continue;row[i]=raw;}
+  sources[i]='Local '+r.method;
+ }
+ return [p[0],p[1],p[2],row,sources];
+}
+function impact(c,p,verdict){
+ if(verdict!=='match')return null;
+ return {reuse:p[1]+c.labor,replacement:c.replacement,delta:c.replacement-p[1]-c.labor,retained:p[2]};
+}
+function brief(c,p){
+ const a=check(c,p),b=impact(c,p,a.verdict);
+ return ['PARTPROOF / LOCAL REUSE CHECK','Illustrative inventory with optional unverified user records · not live stock or prices',c.name+' / '+c.item,p[0],a.verdict.toUpperCase(),...a.rows.map(x=>[x.key,x.need,x.actual,x.state,x.source].join(' · ')),b?'Illustrative cost: €'+b.reuse.toFixed(2)+' reuse vs €'+b.replacement.toFixed(2)+' buy new. '+b.retained+' g of salvaged part returned to use if installed.':'No savings projected for an unverified fit.','User entries are self-reported, not independently validated; a staff member must confirm a real fit and suitability. Mass is not measured waste avoided or CO₂.'].join('\n')+'\n';
+}
+const handleSpacings=[96,128];
+function compareHandle(raw,kind='measured'){
+ const n=String(raw??'').trim() ? Number(raw) : NaN;
+ const spacing=Number.isFinite(n)&&n>=0.1&&n<=2000?n:null;
+ return {spacing,kind:spacing===null?'missing':kind==='sample'?'sample':'self-reported', candidates:handleSpacings.map(mm=>{
+  const delta=spacing===null?null:Number(Math.abs(spacing-mm).toPrecision(10));
+  return {mm,delta,verdict:delta===null?'missing':spacing===mm?'pass':'fail'};
+ })};
+}
+function handleReceipt(report){
+ return ['PARTPROOF / DRAWER HANDLE CHECK','Illustrative candidates; no model, stock, price or fit guarantee.',
+  report.spacing===null?'Drawer spacing: not recorded':'Drawer spacing: '+report.spacing+' mm ('+report.kind+')',
+  ...report.candidates.map(c=>c.mm+' mm · '+(c.verdict==='missing'?'not evaluated':c.verdict==='pass'?'same nominal spacing':c.delta+' mm difference')),
+  'Check screw size, length and clearance before fitting. No physical fit was verified.',
+  'Common spacings reference: https://www.ikea.com/ch/en/cat/kitchen-knobs-handles-16298/'].join('\n')+'\n';
+}
+const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
+})(globalThis);
+</script><script>const E=PP,$=id=>document.getElementById(id);
+let c=E.cases[0], index=0, measurements={};
+try{const data=JSON.parse(localStorage.getItem('partproof-evidence-v1')||'{}');if(data&&typeof data==='object')measurements=data;}catch{}
+const key=()=>c.id+'-'+index;
+const current=()=>E.withEvidence(c,c.stock[index],measurements[key()]);
+function persist(){try{localStorage.setItem('partproof-evidence-v1',JSON.stringify(measurements));}catch{}}
+
+$('device').replaceChildren(new Option('Drawer handle · Screw spacing','handle'),...E.cases.map((d,i)=>new Option(d.name+' · '+d.subtitle,i)));
+const labels={match:'✓ Fit supported by fixture',mismatch:'× Do not substitute',verify:'! Needs measurement'};
+const partsArt={
+ knob:'<path d="M83 125v-40c0-22 35-41 77-41s77 19 77 41v40c0 20-35 38-77 38s-77-18-77-38Z"/><ellipse cx="160" cy="85" rx="77" ry="40"/><path d="M140 69h28c18 0 24 11 24 16s-6 15-24 15h-28Z"/><path d="M101 104v39m18-30v39m21-33v39m22-36v40m22-42v38m24-45v39m17-50v40"/>',
+ foot:'<path d="M100 121l14-42c6-11 24-20 46-20s41 8 47 20l13 42c0 11-27 21-60 21s-60-10-60-21Z"/><ellipse cx="160" cy="120" rx="60" ry="23"/><path d="M153 61V37h14v24m-14-17 14 4m-14 3 14 4"/>',
+ wheel:'<ellipse cx="183" cy="112" rx="48" ry="46"/><ellipse cx="183" cy="112" rx="30" ry="29"/><circle cx="183" cy="112" r="10"/><path d="M159 69l-44 17c-18 17-11 46 0 60l43 8m-39-71V63l28-11 39 15m-38-15V26l17-7 12 7v36m-29-36 29 1"/>'
+};
+function render(){
+ const p=current(),report=E.check(c,p), estimate=E.impact(c,p,report.verdict), local=p[4].some(x=>x.startsWith('Local '));
+ const label=local&&report.verdict==='match'?'✓ Fits recorded dimensions':labels[report.verdict];
+ $('subtitle').textContent=c.item+' · '+c.stock.length+' local fixture records';
+ $('parts').replaceChildren(...c.stock.map((s,i)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(i===index));b.textContent=s[0];b.onclick=()=>{index=i;render();$('parts').children[i].focus();};return b;
+ }));
+ $('figure').className.baseVal=report.verdict;
+ $('figure').setAttribute('aria-label',c.item+' schematic; '+label);
+ $('figure').innerHTML='<path class="ruler" d="M46 35H274M46 145H274M49 32V148M270 32V148"/><g class="partshape">'+partsArt[c.id]+'</g><text x="54" y="52">DETAIL 0'+(index+1)+'</text>';
+ $('outcome').textContent=label;$('outcome').className='outcome '+report.verdict;
+ $('pname').textContent=p[0].split(' · ')[1];
+ $('evidence').replaceChildren(...report.rows.map(r=>{
+  const tr=document.createElement('tr');[r.key,r.need,r.actual].forEach((value,i)=>{
+   const td=document.createElement('td');td.textContent=value;
+   if(i===2){td.className=r.state;const note=document.createElement('small');note.textContent=({pass:'Pass',fail:'Mismatch',missing:'Missing'})[r.state]+' · '+(r.source.startsWith('Local ')?'User recorded: '+r.source.slice(6).toLowerCase():'Fixture '+r.source.toLowerCase());td.append(note);}
+   tr.append(td);
+  });return tr;
+ }));
+ $('metrics').innerHTML=estimate?'<div><strong>€'+estimate.reuse.toFixed(2)+'</strong><span>illustrative reuse cost</span></div><div><strong>€'+estimate.replacement.toFixed(2)+'</strong><span>illustrative buy-new cost</span></div><div><strong>'+estimate.retained+' g</strong><span>salvaged part back in use</span></div>':'<div class="empty">No reuse estimate until every required check passes.</div>';
+ $('footnote').textContent=estimate?'Fixtures assume successful reuse. Mass is not measured waste avoided or CO₂.':report.verdict==='mismatch'?'At least one essential constraint fails. Visual similarity does not override a measured mismatch.':'Record the missing measurement before recommending a fit.';
+ const slot=c.stock[index][3].indexOf(null), existing=measurements[key()]?.[slot];
+ $('verify').hidden=slot<0;
+ if(slot>=0){
+  $('measurelabel').textContent='Record '+c.requirements[slot][0].toLowerCase()+ (c.unit[slot]?' ('+c.unit[slot].trim()+')':'');
+  $('measurement').type=c.unit[slot]?'number':'text';
+  $('measurement').step='any';
+  $('measurement').placeholder=c.unit[slot]?'Enter observed value':'Enter observed marking';
+  $('measurement').value=existing?.value??'';
+  $('method').value=existing?.method??'';
+  $('forget').hidden=!existing;
+ }
+ $('measurementMsg').textContent='';
+ $('download').textContent='';
+}
+$('device').onchange=()=>{
+ const handle=$('device').value==='handle';$('handles').hidden=!handle;$('legacy').hidden=handle;
+ if(handle){renderHandles();return;}
+ c=E.cases[+$('device').value];index=0;render();
+};
+$('save').onclick=()=>{
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([E.brief(c,current())],{type:'text/plain;charset=utf-8'}));
+ link.href=url;link.download='partproof-receipt.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('download').textContent='Receipt downloaded.';
+};
+$('verify').onsubmit=e=>{
+ e.preventDefault();
+ const record={value:$('measurement').value,method:$('method').value},slot=c.stock[index][3].indexOf(null);
+ const made=E.withEvidence(c,c.stock[index],{[slot]:record});
+ if(made[3][slot]===null){$('measurementMsg').textContent='Enter a valid positive measurement or short part marking, and the method.';return;}
+ measurements[key()]={[slot]:record};persist();render();$('measurementMsg').textContent='Evidence recorded on this device.';
+};
+$('forget').onclick=()=>{delete measurements[key()];persist();render();$('measurement').focus();};
+render();
+
+let handle=E.compareHandle();
+function renderHandles(){
+ const intro=handle.kind==='sample'?'Simulated input: ':handle.spacing===null?'No drawer measurement recorded. ':'Self-reported measurement: ';
+ $('handle-result').textContent=intro+(handle.spacing===null?'No recommendation without evidence.':handle.spacing+' mm between screw centres.');
+ $('handle-evidence').replaceChildren(...handle.candidates.map((q,i)=>{
+  const row=document.createElement('tr');const result=q.verdict==='pass'?'Same nominal spacing':q.verdict==='fail'?q.delta+' mm difference':'Not evaluated';
+  for(const [j,value] of ['Spare '+('AB'[i]),q.mm+' mm',result].entries()){
+   const cell=document.createElement('td');cell.textContent=value;if(j===2)cell.className=q.verdict;row.append(cell);
+  }return row;
+ }));
+ $('handle-download').textContent='';
+}
+$('handleform').onsubmit=e=>{e.preventDefault();handle=E.compareHandle($('spacing').value);renderHandles();};
+$('spacing').oninput=()=>{if(handle.spacing!==null){handle=E.compareHandle();renderHandles();}};
+$('sample-spacing').onclick=()=>{$('spacing').value='';handle=E.compareHandle(96,'sample');renderHandles();};
+$('reset-spacing').onclick=()=>{$('spacing').value='';handle=E.compareHandle();renderHandles();$('spacing').focus();};
+$('save-handle').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([E.handleReceipt(handle)],{type:'text/plain;charset=utf-8'}));
+ a.href=url;a.download='partproof-handle-receipt.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('handle-download').textContent='Handle receipt downloaded.';
+};
+$('device').onchange();
+</script></body></html>
