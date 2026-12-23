@@ -5,7 +5,7 @@ const key=()=>c.id+'-'+index;
 const current=()=>E.withEvidence(c,c.stock[index],measurements[key()]);
 function persist(){try{localStorage.setItem('partproof-evidence-v1',JSON.stringify(measurements));}catch{}}
 
-$('device').replaceChildren(new Option('Drawer handle · Screw spacing','handle'),...E.cases.map((d,i)=>new Option(d.name+' · '+d.subtitle,i)));
+$('device').replaceChildren(new Option('Drawer handle · Screw spacing','handle'),...E.cases.map((d,i)=>new Option(d.name+' · '+d.subtitle,i)),new Option('Manufacturer references · Häfele Vogue','oem'));
 const labels={match:'✓ Fit supported by fixture',mismatch:'× Do not substitute',verify:'! Needs measurement'};
 const partsArt={
  knob:'<path d="M83 125v-40c0-22 35-41 77-41s77 19 77 41v40c0 20-35 38-77 38s-77-18-77-38Z"/><ellipse cx="160" cy="85" rx="77" ry="40"/><path d="M140 69h28c18 0 24 11 24 16s-6 15-24 15h-28Z"/><path d="M101 104v39m18-30v39m21-33v39m22-36v40m22-42v38m24-45v39m17-50v40"/>',
@@ -48,7 +48,7 @@ function render(){
  $('download').textContent='';
 }
 $('device').onchange=()=>{
- const handle=$('device').value==='handle';$('handles').hidden=!handle;$('legacy').hidden=handle;
+ const handle=$('device').value==='handle',oem=$('device').value==='oem';$('handles').hidden=!handle;$('legacy').hidden=handle||oem;$('oem').hidden=!oem;$('workflow-note').textContent=oem?'Manufacturer nominal references only. No physical fit, prices or stock verified.':'Fixture examples only. No live prices, stock or field measurements.';if(oem){renderOEM();return;}
  if(handle){renderHandles();return;}
  c=E.cases[+$('device').value];index=0;render();
 };
@@ -67,25 +67,61 @@ $('verify').onsubmit=e=>{
 $('forget').onclick=()=>{delete measurements[key()];persist();render();$('measurement').focus();};
 render();
 
-let handle=E.compareHandle();
+
+const fieldIds=['spacing','thickness','uncertainty','handle-method','thread','thread-source'];
+let handle=E.evaluateHandle(),checked=false,handleOrigin='self-reported';
+function readHandle(){return {spacing:$('spacing').value,thickness:$('thickness').value,error:$('uncertainty').value,method:$('handle-method').value,thread:$('thread').value,threadSource:$('thread-source').value};}
 function renderHandles(){
- const intro=handle.kind==='sample'?'Simulated input: ':handle.spacing===null?'No drawer measurement recorded. ':'Self-reported measurement: ';
- $('handle-result').textContent=intro+(handle.spacing===null?'No recommendation without evidence.':handle.spacing+' mm between screw centres.');
- $('handle-evidence').replaceChildren(...handle.candidates.map((q,i)=>{
-  const row=document.createElement('tr');const result=q.verdict==='pass'?'Same nominal spacing':q.verdict==='fail'?q.delta+' mm difference':'Not evaluated';
-  for(const [j,value] of ['Spare '+('AB'[i]),q.mm+' mm',result].entries()){
-   const cell=document.createElement('td');cell.textContent=value;if(j===2)cell.className=q.verdict;row.append(cell);
-  }return row;
+ const supported=handle.candidates.filter(c=>c.verdict==='match').length;
+ $('handle-result').textContent=!checked?'No committed reading: run the evidence checks.':(handle.kind==='sample'?'SIMULATED EXAMPLE · ':'SELF-REPORTED EVIDENCE · ')+(supported?supported+(supported===1?' candidate supported':' candidates supported')+' by these fixture checks.':'No candidate supported yet.');
+ $('handle-evidence').replaceChildren(...handle.candidates.map(c=>{
+  const card=document.createElement('article');card.className='candidate '+c.verdict;card.setAttribute('data-spare',c.id);
+  const title=document.createElement('h3');title.textContent=c.label;
+  const badge=document.createElement('strong');badge.className='verdict '+c.verdict;badge.textContent={match:'✓ Evidence supports this fixture',mismatch:'× Do not substitute',verify:'! Needs evidence'}[c.verdict];
+  card.append(title,badge);
+  const list=document.createElement('dl');
+  for(const r of c.rows){
+   const dt=document.createElement('dt');dt.textContent=r.key+' · '+r.need;
+   const dd=document.createElement('dd');dd.className=r.state;dd.textContent=r.actual+' · '+{pass:'Pass',fail:'Mismatch',missing:'Unverified'}[r.state];
+   const why=document.createElement('small');why.textContent=r.reason;dd.append(why);list.append(dt,dd);
+  }
+  card.append(list);
+  const detail=document.createElement('p');detail.className='impact-line';
+  detail.textContent=c.impact?'Illustrative: €'+c.impact.reuse.toFixed(2)+' reuse vs €'+c.impact.replacement.toFixed(2)+' new · '+c.impact.retained+' g returned to use if installed.':'No reuse estimate until every required check passes.';
+  card.append(detail);return card;
  }));
- $('handle-download').textContent='';
+ $('save-handle').disabled=!checked;$('handle-download').textContent='';
 }
-$('handleform').onsubmit=e=>{e.preventDefault();handle=E.compareHandle($('spacing').value);renderHandles();};
-$('spacing').oninput=()=>{if(handle.spacing!==null){handle=E.compareHandle();renderHandles();}};
-$('sample-spacing').onclick=()=>{$('spacing').value='';handle=E.compareHandle(96,'sample');renderHandles();};
-$('reset-spacing').onclick=()=>{$('spacing').value='';handle=E.compareHandle();renderHandles();$('spacing').focus();};
+$('handleform').onsubmit=e=>{e.preventDefault();handle=E.evaluateHandle(readHandle(),handleOrigin);checked=true;renderHandles();};
+for(const id of fieldIds){$(id).addEventListener('input',()=>{if(checked){checked=false;handle=E.evaluateHandle();renderHandles();}})}
+$('sample-spacing').onclick=()=>{handleOrigin='sample';
+ const demo=['96','19','0.3','Caliper','M4','Screw gauge'];fieldIds.forEach((id,i)=>{$(id).value=demo[i]});
+ handle=E.evaluateHandle(readHandle(),'sample');checked=true;renderHandles();
+};
+$('reset-spacing').onclick=()=>{handleOrigin='self-reported';fieldIds.forEach(id=>{$(id).value=''});checked=false;handle=E.evaluateHandle();renderHandles();$('spacing').focus();};
 $('save-handle').onclick=()=>{
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([E.handleReceipt(handle)],{type:'text/plain;charset=utf-8'}));
+ if(!checked)return;
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([E.fullHandleReceipt(handle)],{type:'text/plain;charset=utf-8'}));
  a.href=url;a.download='partproof-handle-receipt.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  $('handle-download').textContent='Handle receipt downloaded.';
 };
+const oemFields=['oem-spacing','oem-error','oem-method','oem-thread','oem-thread-source'];
+let oemReport=E.evaluateOEM(),oemChecked=false,oemOrigin='self-reported';
+function readOEM(){return {spacing:$('oem-spacing').value,error:$('oem-error').value,method:$('oem-method').value,thread:$('oem-thread').value,threadSource:$('oem-thread-source').value};}
+function renderOEM(){
+ $('oem-result').textContent=!oemChecked?'No committed reading: screen the references.':oemReport.kind.toUpperCase()+' · '+oemReport.candidates.filter(x=>x.verdict==='shortlist').length+' nominal shortlist candidate(s). No verified fit.';
+ $('oem-evidence').replaceChildren(...oemReport.candidates.map(c=>{
+  const card=document.createElement('article');card.className='candidate '+(c.verdict==='conflict'?'mismatch':'verify');card.dataset.reference=c.id;
+  const title=document.createElement('h3');title.textContent=c.id+' · '+c.spacing+' mm · '+c.thread;
+  const badge=document.createElement('strong');badge.className='verdict '+(c.verdict==='conflict'?'mismatch':'verify');badge.textContent={conflict:'× Nominal discrepancy',shortlist:'! Shortlist only — verify physical fit',unresolved:'! Needs evidence'}[c.verdict];
+  const note=document.createElement('p');note.className='impact-line';note.textContent='Spacing: '+(c.centre==='consistent'?'nominal within reported interval':c.centre==='conflict'?'nominal outside reported interval':'unknown')+' · Thread: '+c.threadState+' · Tolerance unknown.';
+  card.append(title,badge,note);return card;
+ }));
+ $('oem-download').disabled=!oemChecked;$('oem-status').textContent='';
+}
+$('oemform').onsubmit=e=>{e.preventDefault();oemReport=E.evaluateOEM(readOEM(),oemOrigin);oemChecked=true;renderOEM();};
+for(const id of oemFields)for(const event of ['input','change'])$(id).addEventListener(event,()=>{if(oemChecked){oemChecked=false;oemReport=E.evaluateOEM();renderOEM();}});
+$('oem-example').onclick=()=>{oemOrigin='sample';['128','0.3','Caliper','M4','Screw gauge'].forEach((v,i)=>{$(oemFields[i]).value=v;});oemReport=E.evaluateOEM(readOEM(),'sample');oemChecked=true;renderOEM();};
+$('oem-reset').onclick=()=>{oemOrigin='self-reported';oemFields.forEach(id=>{$(id).value='';});oemReport=E.evaluateOEM();oemChecked=false;renderOEM();$('oem-spacing').focus();};
+$('oem-download').onclick=()=>{if(!oemChecked)return;const url=URL.createObjectURL(new Blob([E.oemReceipt(oemReport)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='partproof-manufacturer-screen.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('oem-status').textContent='Manufacturer screen downloaded.';};
 $('device').onchange();

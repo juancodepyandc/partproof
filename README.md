@@ -19,3 +19,17 @@ Built for **GenHacks, Healthcare & Environmental track**. Directed by Juan David
 
 ## New in V2: Drawer handle
 The app opens on the **Drawer handle** case. A missing measurement blocks both candidates. Enter a centre-to-centre measurement and choose **Check measurement**, or choose **Try 96 mm sample** for a clearly labelled simulation. The table compares illustrative 96 mm and 128 mm variants based on common spacings documented by [IKEA](https://www.ikea.com/ch/en/cat/kitchen-knobs-handles-16298/). No physical input was supplied for this demo; the handle mode does not store a user's reading after the tab is closed. **Download handle receipt** records the source and mismatch. The other three cases remain selectable. A matching spacing is not an installation guarantee.
+
+## V3 development milestone
+
+The drawer checks three independently meaningful dimensions: centre spacing with an explicit uncertainty interval, screw thread with a recorded source, and panel thickness. A sample is labelled simulated. Real entries are self-reported, not physical verification. Synthetic acceptance bands are deliberately not manufacturer specifications. A mismatch dominates a missing or overlapping measurement; an overlapping boundary requests a more precise measurement. Editing invalidates the displayed result and disables receipt export until recalculation. Conditional cost and mass figures are illustrative and never claim verified waste avoidance. The original three bench cases and local evidence recording remain available.
+
+Run `node --test test.cjs` (13 tests). The accompanying browser QA verifies desktop/mobile-emulated workflows, stale result invalidation, proof export, and local provenance persistence.
+
+## V4 development milestone
+The new **Manufacturer references · Häfele Vogue** mode is separate from the unchanged V3 fixture demonstration. It uses three real nominal reference facts checked on 23 December 2026: 155.00.040 (96 mm M4), 155.00.041 (128 mm M4), and 102.12.083 (128 mm #8-32). [Manufacturer source](https://www.hafele.com/us/en/product/pull-vogue/P-00853579/). The source documents the thread exception; physical compatibility remains unverified. A shortlist means only nominal spacing inside the self-reported uncertainty interval plus the same reported thread; a nominal discrepancy is not a measured tolerance rejection. No manufacturer's tolerance, panel thickness, fit, availability, environmental saving or cost is inferred. The simulation remains explicitly marked even after an edited rerun; reset is necessary before entering self-reported measurements. All changes invalidate the committed evidence. A plain-text documentary receipt is saved locally. The earlier V3 video demonstrated only the fixture workflow.
+
+Run `node --test test.cjs` (19 tests, including six newly added documentary regression tests). Both entries continue to work offline.
+
+## V4.1 release candidate
+The same simulation provenance guard now extends to the original drawer-handle fixture mode. Editing and rechecking an illustrative example retains its simulated origin; reset clears all fields and enables independently entered self-reported readings. No fixtures, acceptance bands, calculations, source facts or verdict logic were changed.

@@ -18,7 +18,7 @@ const cases=[
 ];
 function check(c,p){
  const rows=c.requirements.map(([key,need],i)=>{
-  const raw=p[3][i],source=p[4][i];const valid=raw!==null&&raw!==undefined&&source==='Not recorded'?false:raw!==null&&raw!==undefined;
+  const raw=p[3][i],source=p[4][i];const valid=raw!==null&&raw!==undefined&&typeof source==='string'&&source.trim()!==''&&source!=='Not recorded'&&(c.unit[i]?typeof raw==='number'&&Number.isFinite(raw)&&raw>0:typeof raw==='string'&&raw.trim()!=='');
   return {key,need,actual:valid?(raw+c.unit[i]):'Unverified',source,state:!valid?'missing':c.passes[i](raw)?'pass':'fail'};
  });
  return {rows,verdict:rows.some(r=>r.state==='fail')?'mismatch':rows.some(r=>r.state==='missing')?'verify':'match'};
@@ -59,5 +59,78 @@ function handleReceipt(report){
   'Check screw size, length and clearance before fitting. No physical fit was verified.',
   'Common spacings reference: https://www.ikea.com/ch/en/cat/kitchen-knobs-handles-16298/'].join('\n')+'\n';
 }
-const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
+
+// Demonstration inventory only. Ranges are hypothetical acceptance bands, not manufacturer specs.
+const handleInventory=[
+ {id:'H96-M4',label:'96 mm · salvaged M4',spacing:[95.5,96.5],thread:'M4',thickness:[16,22],mass:41,cost:0},
+ {id:'H128-M4',label:'128 mm · look-alike',spacing:[127.5,128.5],thread:'M4',thickness:[16,22],mass:47,cost:0},
+ {id:'H96-M5',label:'96 mm · different thread',spacing:[95.5,96.5],thread:'M5',thickness:[18,24],mass:44,cost:0}
+];
+const num=(v,min,max)=>typeof v==='string'||typeof v==='number' ? (String(v).trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=min&&Number(v)<=max?Number(v):null) : null;
+function intervalRow(name,value,error,limits,source){
+ const need=limits.join('–')+' mm';
+ if(value===null||source===null)return {key:name,need,actual:'Not recorded',state:'missing',reason:'Record measurement and method.'};
+ const lo=value-error,hi=value+error;
+ const state=hi<limits[0]||lo>limits[1]?'fail':lo>=limits[0]&&hi<=limits[1]?'pass':'missing';
+ return {key:name,need,actual:value+' ± '+error+' mm',source,state,reason:state==='pass'?'Entire reading interval fits fixture band.':state==='fail'?'Reading interval does not overlap fixture band.':'Reading overlaps boundary; measure more precisely.'};
+}
+function evaluateHandle(raw={},kind='self-reported'){
+ const source=['Caliper','Ruler','Depth gauge'].includes(raw.method)?raw.method:null;
+ const spacing=num(raw.spacing,.1,2000), thickness=num(raw.thickness,.1,200);
+ const error=num(raw.error,.1,5);
+ const thread=['M4','M5'].includes(raw.thread)?raw.thread:null;
+ const threadSource=['Screw gauge','Part marking'].includes(raw.threadSource)?raw.threadSource:null;
+ const evidence={spacing,thickness,error,source,thread,threadSource};
+ const candidates=handleInventory.map(h=>{
+  const rows=[
+   intervalRow('Screw centres',error===null?null:spacing,error??0,h.spacing,source),
+   {key:'Thread',need:h.thread,actual:thread&&threadSource?thread:'Not recorded',source:threadSource,state:!thread||!threadSource?'missing':thread===h.thread?'pass':'fail',reason:!thread||!threadSource?'Verify the thread with a gauge or marking.':thread===h.thread?'Recorded thread matches fixture.':'Different thread; do not substitute.'},
+   intervalRow('Panel thickness',error===null?null:thickness,error??0,h.thickness,source)
+  ];
+  const verdict=rows.some(r=>r.state==='fail')?'mismatch':rows.some(r=>r.state==='missing')?'verify':'match';
+  return {id:h.id,label:h.label,rows,verdict,impact:verdict==='match'?{reuse:h.cost+1.5,replacement:7.5,retained:h.mass}:null};
+ });
+ return {kind:kind==='sample'?'sample':'self-reported',evidence,candidates};
+}
+function fullHandleReceipt(r){
+ return ['PARTPROOF / DRAWER HANDLE EVIDENCE CHECK','Synthetic candidate inventory and acceptance bands — not manufacturer specifications.',
+ 'Evidence: '+r.kind+'; no independent validation.',
+ ...r.candidates.flatMap(c=>[c.id+' · '+c.verdict.toUpperCase(),...c.rows.map(x=>[x.key,x.need,x.actual,x.state,x.source||'Not recorded',x.reason].join(' · ')),
+ c.impact?'Illustrative scenario: €'+c.impact.reuse.toFixed(2)+' reuse vs €'+c.impact.replacement.toFixed(2)+' buy new; '+c.impact.retained+' g of salvaged part returned to use if installed.':'No reuse estimate: mismatch or unresolved evidence.']),
+ 'Check actual part condition, screw length, mounting clearance and suitability before installation. No physical fit was verified. No verified waste or CO₂ savings.'].join('\n')+'\n';
+}
+// Snapshot of manufacturer facts, not a component tolerance or fit certificate.
+const oemSource='https://www.hafele.com/us/en/product/pull-vogue/P-00853579/';
+const oemInventory=Object.freeze([
+ {id:'155.00.040',spacing:96,thread:'M4'},
+ {id:'155.00.041',spacing:128,thread:'M4'},
+ {id:'102.12.083',spacing:128,thread:'8-32'}
+].map(x=>Object.freeze({...x,source:oemSource,tolerance:null,panelThickness:null})));
+function evaluateOEM(raw={},kind='self-reported'){
+ const spacing=num(raw.spacing,.1,2000),error=num(raw.error,.1,5);
+ const source=['Caliper','Ruler'].includes(raw.method)?raw.method:null;
+ const thread=['M4','M5','8-32'].includes(raw.thread)?raw.thread:null;
+ const threadSource=['Screw gauge','Part marking'].includes(raw.threadSource)?raw.threadSource:null;
+ const evidence={spacing,error,source,thread,threadSource};
+ const candidates=oemInventory.map(o=>{
+  const hasSpacing=spacing!==null&&error!==null&&source!==null;
+  const delta=hasSpacing?Math.abs(o.spacing-spacing):null;
+  const centre=delta===null?'unknown':delta<=error+1e-9?'consistent':'conflict';
+  const threadState=!thread||!threadSource?'unknown':thread===o.thread?'consistent':'conflict';
+  const verdict=centre==='conflict'||threadState==='conflict'?'conflict':centre==='consistent'&&threadState==='consistent'?'shortlist':'unresolved';
+  return {...o,centre,threadState,verdict,fitVerified:false,impact:null};
+ });
+ return {kind:kind==='sample'?'simulated':'self-reported',evidence,candidates};
+}
+function oemReceipt(r){
+ const x=r.evidence;
+ return ['PARTPROOF / MANUFACTURER REFERENCE SCREEN','Häfele Vogue, polished chrome, source snapshot checked 23 December 2026.',
+ 'Reading type: '+r.kind+'; no independent verification.',
+ 'Centre spacing: '+(x.spacing!==null&&x.error!==null&&x.source?x.spacing+' ± '+x.error+' mm ('+x.source+')':'unknown'),
+ 'Thread: '+(x.thread&&x.threadSource?x.thread+' ('+x.threadSource+')':'unknown'),
+ ...r.candidates.map(c=>[c.id,c.spacing+' mm',c.thread,c.centre,c.threadState,c.verdict,'tolerance unknown'].join(' · ')),
+ 'Manufacturer source: '+oemSource,
+ 'Nominal shortlist only; not a fit decision. Verify panel thickness, screw length, mounting clearance, actual condition, and tolerance with the specific part. No physical fit verified. No savings estimated.'].join('\n')+'\n';
+}
+const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
 })(globalThis);

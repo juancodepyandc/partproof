@@ -49,3 +49,65 @@ require('node:test')('handle compares 96/128, preserving evidence provenance and
  assert.deepEqual(handles.compareHandle('99.5').candidates.map(c=>c.delta),[3.5,28.5]);
  assert.deepEqual(handles.compareHandle('96.0000001').candidates.map(c=>c.verdict),['fail','fail']);
 });
+
+const {evaluateHandle,fullHandleReceipt}=P;
+const demo={spacing:'96',thickness:'19',error:'0.3',method:'Caliper',thread:'M4',threadSource:'Screw gauge'};
+test('multi-evidence fixture resolves 96 mm M4 only; same-spacing M5 and 128 mm fail',()=>{
+ const r=evaluateHandle(demo,'sample');
+ a.deepEqual(r.candidates.map(c=>c.verdict),['match','mismatch','mismatch']);
+ a.equal(r.candidates[2].rows[1].state,'fail');a.equal(r.candidates[0].impact.retained,41);a.equal(r.candidates[1].impact,null);
+ a.match(fullHandleReceipt(r),/Evidence: sample/);a.match(fullHandleReceipt(r),/No physical fit was verified/);
+});
+test('numeric overlap is unresolved, not false certainty; unrelated mismatch dominates',()=>{
+ const r=evaluateHandle({...demo,spacing:'96.4',error:'.3'});
+ a.equal(r.candidates[0].rows[0].state,'missing');a.match(r.candidates[0].rows[0].reason,/boundary/);
+ a.equal(r.candidates[0].verdict,'verify');a.equal(r.candidates[0].impact,null);
+ a.equal(r.candidates[2].verdict,'mismatch');
+});
+test('blank, no method, no uncertainty, bad thread source cannot become fit',()=>{
+ for(const patch of [{spacing:''},{method:''},{error:''},{error:'0'},{error:'6'},{thickness:'NaN'},{thread:''},{threadSource:''}]){
+  const r=evaluateHandle({...demo,...patch});a.notEqual(r.candidates[0].verdict,'match');a.equal(r.candidates[0].impact,null);
+ }
+ a.deepEqual(evaluateHandle().candidates.map(c=>c.verdict),['verify','verify','verify']);
+});
+test('a different screw or panel thickness is rejected despite matching spacing',()=>{
+ const r=evaluateHandle({...demo,thickness:'25'});
+ a.equal(r.candidates[0].rows[2].state,'fail');a.equal(r.candidates[0].verdict,'mismatch');
+ const t=evaluateHandle({...demo,thread:'M5'});
+ a.deepEqual(t.candidates.map(c=>c.verdict),['mismatch','mismatch','match']);
+});
+test('legacy numeric invalid, blank source, nonnumeric cannot count as proof',()=>{
+ const c=P.cases[0];
+ for(const p of [
+ ['broken',0,10,['D-shaft',6,14,-1],['Label','Caliper','Caliper','Caliper']],
+ ['broken',0,10,['D-shaft',6,14,27],['','Caliper','Caliper','Caliper']],
+ ['broken',0,10,['D-shaft',6,14,'27'],['Label','Caliper','Caliper','Caliper']]
+ ]) a.equal(P.check(c,p).verdict,'verify');
+});
+test('OEM facts have real reference IDs, immutable provenance and no invented tolerances',()=>{
+ a.deepEqual(P.oemInventory.map(x=>[x.id,x.spacing,x.thread]),[['155.00.040',96,'M4'],['155.00.041',128,'M4'],['102.12.083',128,'8-32']]);
+ a.ok(P.oemInventory.every(x=>x.tolerance===null&&x.panelThickness===null&&x.source.includes('hafele.com')));
+});
+const reading={spacing:'128',error:'0.3',method:'Caliper',thread:'M4',threadSource:'Screw gauge'};
+test('OEM 128 M4 only one shortlist, 8-32 and 96 mm conflict and no final fit',()=>{
+ const r=P.evaluateOEM(reading);
+ a.deepEqual(r.candidates.map(c=>c.verdict),['conflict','shortlist','conflict']);
+ a.ok(r.candidates.every(c=>c.impact===null&&c.fitVerified===false));
+});
+test('OEM 128 8-32 is not M4',()=>{
+ a.deepEqual(P.evaluateOEM({...reading,thread:'8-32'}).candidates.map(c=>c.verdict),['conflict','conflict','shortlist']);
+});
+test('OEM missing source or uncertainty prevents shortlist',()=>{
+ for(const bad of [{method:''},{threadSource:''},{thread:''},{error:''},{spacing:'NaN'},{spacing:'-1'},{error:'0'},{method:'Depth gauge'}]){
+  a.ok(P.evaluateOEM({...reading,...bad}).candidates.every(c=>c.verdict!=='shortlist'));
+ }
+});
+test('OEM nominal outside reported measurement interval is discrepancy, not assumed tolerance',()=>{
+ const r=P.evaluateOEM({...reading,spacing:'127.6',error:'0.3'});
+ a.equal(r.candidates[1].verdict,'conflict');
+ a.match(P.oemReceipt(r),/tolerance unknown/i);
+});
+test('OEM receipt reports source, reading, conflict, remaining inspections and no savings',()=>{
+ const t=P.oemReceipt(P.evaluateOEM(reading,'sample'));
+ for(const re of [/simulated/i,/128\s*±\s*0\.3 mm/i,/155\.00\.041/,/102\.12\.083/,/8-32/,/https:\/\/www\.hafele\.com/,/panel thickness/i,/screw length/i,/no physical fit/i,/no savings/i])a.match(t,re);
+});
