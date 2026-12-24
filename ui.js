@@ -70,6 +70,7 @@ render();
 
 const fieldIds=['spacing','thickness','uncertainty','handle-method','thread','thread-source'];
 let handle=E.evaluateHandle(),checked=false,handleOrigin='self-reported';
+window.PartProofHandleOrigin=o=>{if(o)handleOrigin=o;return handleOrigin;};
 function readHandle(){return {spacing:$('spacing').value,thickness:$('thickness').value,error:$('uncertainty').value,method:$('handle-method').value,thread:$('thread').value,threadSource:$('thread-source').value};}
 function renderHandles(){
  const supported=handle.candidates.filter(c=>c.verdict==='match').length;
@@ -107,6 +108,7 @@ $('save-handle').onclick=()=>{
 };
 const oemFields=['oem-spacing','oem-error','oem-method','oem-thread','oem-thread-source'];
 let oemReport=E.evaluateOEM(),oemChecked=false,oemOrigin='self-reported';
+window.PartProofOemOrigin=o=>{if(o)oemOrigin=o;return oemOrigin;};
 function readOEM(){return {spacing:$('oem-spacing').value,error:$('oem-error').value,method:$('oem-method').value,thread:$('oem-thread').value,threadSource:$('oem-thread-source').value};}
 function renderOEM(){
  $('oem-result').textContent=!oemChecked?'No committed reading: screen the references.':oemReport.kind.toUpperCase()+' · '+oemReport.candidates.filter(x=>x.verdict==='shortlist').length+' nominal shortlist candidate(s). No verified fit.';
