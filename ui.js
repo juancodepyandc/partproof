@@ -108,6 +108,7 @@ $('save-handle').onclick=()=>{
 };
 const oemFields=['oem-spacing','oem-error','oem-method','oem-thread','oem-thread-source'];
 let oemReport=E.evaluateOEM(),oemChecked=false,oemOrigin='self-reported';
+window.PartProofOemOrigin=o=>{if(o)oemOrigin=o;return oemOrigin;};
 function readOEM(){return {spacing:$('oem-spacing').value,error:$('oem-error').value,method:$('oem-method').value,thread:$('oem-thread').value,threadSource:$('oem-thread-source').value};}
 function renderOEM(){
  $('oem-result').textContent=!oemChecked?'No committed reading: screen the references.':oemReport.kind.toUpperCase()+' · '+oemReport.candidates.filter(x=>x.verdict==='shortlist').length+' nominal shortlist candidate(s). No verified fit.';

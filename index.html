@@ -16,12 +16,12 @@
  </div>
  <details class="photo" id="photo">
   <summary><span>No caliper?</span> Measure the spacing from a photo</summary>
-  <p class="photo-help">Lay a bank or student card flat against the drawer, next to the handle, and photograph it straight on. The card's long edge (85.6 mm) sets the scale. The photo stays on this device.</p>
+  <p class="photo-help">Lay a bank or student card flat against the drawer, parallel to the handle, and photograph it straight on. The card (85.6 × 54 mm) sets the scale, and its shape shows whether the photo is tilted. The photo stays on this device.</p>
   <div class="photo-actions"><label class="file">Choose photo<input type="file" id="photo-file" accept="image/*" capture="environment"></label><button type="button" id="photo-sample">Try simulated photo</button><button type="button" id="photo-undo" disabled>Undo mark</button></div>
   <p class="photo-step" id="photo-step" role="status">Choose a photo to start.</p>
   <div class="photo-stage" hidden id="photo-stage"><div class="photo-bar"><span id="photo-bar-step"></span><button type="button" id="photo-bar-undo">Undo</button><button type="button" id="photo-close">Done</button></div><canvas id="photo-canvas" aria-label="Photo of the handle. Click to place marks; arrow keys nudge the last mark."></canvas></div>
   <p class="photo-result" id="photo-result" role="status"></p>
-  <button type="button" id="photo-use" disabled>Use this reading</button>
+  <div class="photo-actions"><button type="button" id="photo-use" disabled>Use this reading</button><button type="button" id="photo-oem" disabled>Screen Häfele references</button></div>
  </details>
  <button class="primary" type="submit">Run evidence checks</button><button type="button" id="sample-spacing">Try simulated repair</button><button type="button" id="reset-spacing">Reset</button>
  <p class="footnote form-note">Leave unknown fields blank. Reset before entering your own measurements; editing a simulation keeps its simulated origin.</p>

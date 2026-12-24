@@ -99,24 +99,39 @@ function fullHandleReceipt(r){
  c.impact?'Illustrative scenario: €'+c.impact.reuse.toFixed(2)+' reuse vs €'+c.impact.replacement.toFixed(2)+' buy new; '+c.impact.retained+' g of salvaged part returned to use if installed.':'No reuse estimate: mismatch or unresolved evidence.']),
  'Check actual part condition, screw length, mounting clearance and suitability before installation. No physical fit was verified. No verified waste or CO₂ savings.'].join('\n')+'\n';
 }
-// Photo reading: a card of known width sets the scale; two clicked hole centres give the spacing.
+// Photo reading: a card of known size sets the scale; two clicked hole centres give the spacing.
 const PHOTO_METHOD='Photo, card scale';
-const CARD_WIDTH_MM=85.6; // ISO/IEC 7810 ID-1 (bank or student card), long edge
+const CARD_WIDTH_MM=85.6, CARD_HEIGHT_MM=53.98; // ISO/IEC 7810 ID-1 (bank or student card)
 function photoMeasure(input={}){
- const pts=[...(input.reference||[]),...(input.holes||[])];
- if(pts.length!==4||pts.some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return {ok:false,reason:'Mark both ends of the card edge and both hole centres.'};
+ const card=input.card||input.reference||[],holes=input.holes||[];
+ const pts=[...card,...holes];
+ const valid=q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y);
+ if((card.length!==2&&card.length!==3)||holes.length!==2||!pts.every(valid))return {ok:false,reason:'Mark the card corners and both hole centres.'};
  const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
- const ref=d(input.reference[0],input.reference[1]),gap=d(input.holes[0],input.holes[1]);
+ const long=d(card[0],card[1]),gap=d(holes[0],holes[1]);
  const click=Number.isFinite(input.clickPx)&&input.clickPx>0?input.clickPx:3;
- if(ref<150)return {ok:false,reason:'The card is too small in the photo. Move closer so its edge spans more of the image.'};
+ if(long<150)return {ok:false,reason:'The card is too small in the photo. Move closer so its edge spans more of the image.'};
  if(gap<30)return {ok:false,reason:'The two hole marks are too close together.'};
- const ratio=gap/ref;
+ // With a third corner, the card's own shape tells us how far the photo is from straight on.
+ let tilt=null;
+ if(card.length===3){
+  const short=d(card[1],card[2]);
+  if(short<60)return {ok:false,reason:'Mark the third corner at the end of the card\u2019s short edge.'};
+  const ux=(card[0].x-card[1].x)/long,uy=(card[0].y-card[1].y)/long,vx=(card[2].x-card[1].x)/short,vy=(card[2].y-card[1].y)/short;
+  const cos=Math.abs(ux*vx+uy*vy);
+  tilt=Math.max(Math.abs((long/short)/(CARD_WIDTH_MM/CARD_HEIGHT_MM)-1),cos);
+  if(cos>0.12)return {ok:false,reason:'The three card marks do not form a right-angled corner. Mark the two ends of the long edge, then the end of the short edge.',tilt};
+  if(tilt>0.08)return {ok:false,reason:'The card looks distorted by about '+Math.round(tilt*100)+' %: the photo is taken at an angle. Retake it from straight above.',tilt};
+ }
+ const ratio=gap/long;
  if(ratio>3)return {ok:false,reason:'The holes are more than three card widths apart. Use a ruler or caliper instead.'};
  const mm=ratio*CARD_WIDTH_MM;
- // Two clicks per distance, each off by up to `click` px; plus 1.5 % for a card that is not exactly in the handle plane.
- const relative=Math.hypot(2*click/ref,2*click/gap)+0.015;
+ // Two clicks per distance, each off by up to `click` px, plus the measured card distortion
+ // (at least 1 %, or 2 % when it could not be measured) for the card not lying in the handle plane.
+ const placement=tilt===null?0.02:Math.max(0.01,tilt);
+ const relative=Math.hypot(2*click/long,2*click/gap)+placement;
  const error=Math.min(5,Math.max(0.5,Math.ceil(mm*relative*10)/10));
- return {ok:true,spacing:Math.round(mm*10)/10,error,method:PHOTO_METHOD,referenceMm:CARD_WIDTH_MM};
+ return {ok:true,spacing:Math.round(mm*10)/10,error,method:PHOTO_METHOD,referenceMm:CARD_WIDTH_MM,tilt};
 }
 // Snapshot of manufacturer facts, not a component tolerance or fit certificate.
 const oemSource='https://www.hafele.com/us/en/product/pull-vogue/P-00853579/';
@@ -151,5 +166,5 @@ function oemReceipt(r){
  'Manufacturer source: '+oemSource,
  'Nominal shortlist only; not a fit decision. Verify panel thickness, screw length, mounting clearance, actual condition, and tolerance with the specific part. No physical fit verified. No savings estimated.'].join('\n')+'\n';
 }
-const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt,photoMeasure,PHOTO_METHOD,CARD_WIDTH_MM};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
+const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt,photoMeasure,PHOTO_METHOD,CARD_WIDTH_MM,CARD_HEIGHT_MM};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
 })(globalThis);

@@ -26,6 +26,9 @@
 #oemform input,#oemform select{width:100%;min-width:0;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;background:#1a271b;color:var(--cream);padding:9px}
 #oemform button{font-size:12px;padding:8px}#oem-download{margin:0 17px 9px;color:var(--acid)}#oem a{color:var(--acid)}#oem-result{min-height:1.75em}#oem .footnote{margin-top:12px}#oemform .primary{background:var(--acid);color:#141a16;font-weight:bold}
 @media(max-width:420px){#oemform .measurement-grid{gap:7px}.picker select{max-width:100%;min-width:0}}
+
+.photo{margin:4px 0 14px;border:1px dashed var(--line);border-radius:10px;padding:0 12px}.photo summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:650}.photo summary span{font:650 11px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acid);margin-right:8px}.photo-help,.photo-step,.photo-result{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 10px}.photo-step{color:var(--cream)}.photo-result:empty{display:none}.photo-result.ok{color:var(--acid)}.photo-result.bad{color:var(--hot)}.photo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.photo .file{border:1px solid var(--line);border-radius:8px;background:#263326;padding:9px 11px;cursor:pointer;font-size:14px}.photo .file:hover{border-color:var(--acid)}.photo .file input{position:absolute;opacity:0;width:1px;height:1px}.photo .file:focus-within{outline:2px solid white;outline-offset:3px}.photo-stage{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px;background:#0e130f}.photo-stage canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.photo-bar{display:none}.photo-stage.big{position:fixed;inset:2vh 2vw;z-index:20;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax #000c}.photo-stage.big .photo-bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#1b231d;border-bottom:1px solid var(--line);font-size:14px}.photo-stage.big .photo-bar span{flex:1}.photo-stage.big canvas{flex:1;min-height:0;width:100%;height:100%;object-fit:contain}
 </style><body>
 <header><div class="brand"><svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true"><rect width="35" height="35" rx="8" fill="#eaff69"/><path d="M10 19a8 8 0 0 1 13-7l3 3m0-5v5h-5m4 1a8 8 0 0 1-13 7l-3-3m0 5v-5h5" fill="none" stroke="#1b2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> PartProof</div><span class="tag"><i></i> Offline / demo inventory</span></header>
 <main><section class="hero"><div><p class="kicker">THE SECOND-LIFE BENCH / 001</p><h1>Looks right.<br><em>Does it fit?</em></h1><p>Give school makerspace parts a second life. Compare a salvaged spare against the dimensions and evidence that decide whether it’s worth keeping.</p></div><div class="stamp"><span>REPAIR<br>BEFORE<br>REPLACE</span><svg width="74" height="74" viewBox="0 0 80 80" aria-hidden="true"><path d="M20 39h41M40 19v41M24 24l32 32m-32 0 32-32" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="37" fill="none" stroke="currentColor" stroke-dasharray="3 5"/></svg></div></section>
@@ -38,10 +41,19 @@
   <label for="spacing">Hole spacing (mm)<input id="spacing" type="number" step="any" min="0.1" max="2000" placeholder="e.g. 96"></label>
   <label for="thickness">Panel thickness (mm)<input id="thickness" type="number" step="any" min="0.1" max="200" placeholder="e.g. 18"></label>
   <label for="uncertainty">Reading uncertainty (± mm)<input id="uncertainty" type="number" step="any" min="0.1" max="5" placeholder="e.g. 0.3"></label>
-  <label for="handle-method">Measurement method<select id="handle-method"><option value="">Not recorded</option><option>Caliper</option><option>Ruler</option><option>Depth gauge</option></select></label>
+  <label for="handle-method">Measurement method<select id="handle-method"><option value="">Not recorded</option><option>Caliper</option><option>Ruler</option><option>Depth gauge</option><option>Photo, card scale</option></select></label>
   <label for="thread">Existing screw thread<select id="thread"><option value="">Unknown</option><option>M4</option><option>M5</option></select></label>
   <label for="thread-source">Thread evidence<select id="thread-source"><option value="">Not recorded</option><option>Screw gauge</option><option>Part marking</option></select></label>
  </div>
+ <details class="photo" id="photo">
+  <summary><span>No caliper?</span> Measure the spacing from a photo</summary>
+  <p class="photo-help">Lay a bank or student card flat against the drawer, parallel to the handle, and photograph it straight on. The card (85.6 × 54 mm) sets the scale, and its shape shows whether the photo is tilted. The photo stays on this device.</p>
+  <div class="photo-actions"><label class="file">Choose photo<input type="file" id="photo-file" accept="image/*" capture="environment"></label><button type="button" id="photo-sample">Try simulated photo</button><button type="button" id="photo-undo" disabled>Undo mark</button></div>
+  <p class="photo-step" id="photo-step" role="status">Choose a photo to start.</p>
+  <div class="photo-stage" hidden id="photo-stage"><div class="photo-bar"><span id="photo-bar-step"></span><button type="button" id="photo-bar-undo">Undo</button><button type="button" id="photo-close">Done</button></div><canvas id="photo-canvas" aria-label="Photo of the handle. Click to place marks; arrow keys nudge the last mark."></canvas></div>
+  <p class="photo-result" id="photo-result" role="status"></p>
+  <div class="photo-actions"><button type="button" id="photo-use" disabled>Use this reading</button><button type="button" id="photo-oem" disabled>Screen Häfele references</button></div>
+ </details>
  <button class="primary" type="submit">Run evidence checks</button><button type="button" id="sample-spacing">Try simulated repair</button><button type="button" id="reset-spacing">Reset</button>
  <p class="footnote form-note">Leave unknown fields blank. Reset before entering your own measurements; editing a simulation keeps its simulated origin.</p>
 </form></section>
@@ -53,7 +65,7 @@
 <form id="oemform"><div class="measurement-grid">
 <label for="oem-spacing">Hole spacing (mm)<input type="number" step="any" min=".1" max="2000" id="oem-spacing"></label>
 <label for="oem-error">Reading uncertainty (± mm)<input type="number" step="any" min=".1" max="5" id="oem-error"></label>
-<label for="oem-method">Measurement method<select id="oem-method"><option value="">Unknown</option><option>Caliper</option><option>Ruler</option></select></label>
+<label for="oem-method">Measurement method<select id="oem-method"><option value="">Unknown</option><option>Caliper</option><option>Ruler</option><option>Photo, card scale</option></select></label>
 <label for="oem-thread">Existing thread<select id="oem-thread"><option value="">Unknown</option><option>M4</option><option>M5</option><option value="8-32">#8-32</option></select></label>
 <label for="oem-thread-source">Thread evidence<select id="oem-thread-source"><option value="">Unknown</option><option>Screw gauge</option><option>Part marking</option></select></label>
 </div><button type="submit" class="primary">Screen references</button><button type="button" id="oem-example">Try simulated 128 mm M4</button><button type="button" id="oem-reset">Reset</button></form>
@@ -141,7 +153,7 @@ function intervalRow(name,value,error,limits,source){
  return {key:name,need,actual:value+' ± '+error+' mm',source,state,reason:state==='pass'?'Entire reading interval fits fixture band.':state==='fail'?'Reading interval does not overlap fixture band.':'Reading overlaps boundary; measure more precisely.'};
 }
 function evaluateHandle(raw={},kind='self-reported'){
- const source=['Caliper','Ruler','Depth gauge'].includes(raw.method)?raw.method:null;
+ const source=['Caliper','Ruler','Depth gauge',PHOTO_METHOD].includes(raw.method)?raw.method:null;
  const spacing=num(raw.spacing,.1,2000), thickness=num(raw.thickness,.1,200);
  const error=num(raw.error,.1,5);
  const thread=['M4','M5'].includes(raw.thread)?raw.thread:null;
@@ -165,6 +177,40 @@ function fullHandleReceipt(r){
  c.impact?'Illustrative scenario: €'+c.impact.reuse.toFixed(2)+' reuse vs €'+c.impact.replacement.toFixed(2)+' buy new; '+c.impact.retained+' g of salvaged part returned to use if installed.':'No reuse estimate: mismatch or unresolved evidence.']),
  'Check actual part condition, screw length, mounting clearance and suitability before installation. No physical fit was verified. No verified waste or CO₂ savings.'].join('\n')+'\n';
 }
+// Photo reading: a card of known size sets the scale; two clicked hole centres give the spacing.
+const PHOTO_METHOD='Photo, card scale';
+const CARD_WIDTH_MM=85.6, CARD_HEIGHT_MM=53.98; // ISO/IEC 7810 ID-1 (bank or student card)
+function photoMeasure(input={}){
+ const card=input.card||input.reference||[],holes=input.holes||[];
+ const pts=[...card,...holes];
+ const valid=q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y);
+ if((card.length!==2&&card.length!==3)||holes.length!==2||!pts.every(valid))return {ok:false,reason:'Mark the card corners and both hole centres.'};
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const long=d(card[0],card[1]),gap=d(holes[0],holes[1]);
+ const click=Number.isFinite(input.clickPx)&&input.clickPx>0?input.clickPx:3;
+ if(long<150)return {ok:false,reason:'The card is too small in the photo. Move closer so its edge spans more of the image.'};
+ if(gap<30)return {ok:false,reason:'The two hole marks are too close together.'};
+ // With a third corner, the card's own shape tells us how far the photo is from straight on.
+ let tilt=null;
+ if(card.length===3){
+  const short=d(card[1],card[2]);
+  if(short<60)return {ok:false,reason:'Mark the third corner at the end of the card\u2019s short edge.'};
+  const ux=(card[0].x-card[1].x)/long,uy=(card[0].y-card[1].y)/long,vx=(card[2].x-card[1].x)/short,vy=(card[2].y-card[1].y)/short;
+  const cos=Math.abs(ux*vx+uy*vy);
+  tilt=Math.max(Math.abs((long/short)/(CARD_WIDTH_MM/CARD_HEIGHT_MM)-1),cos);
+  if(cos>0.12)return {ok:false,reason:'The three card marks do not form a right-angled corner. Mark the two ends of the long edge, then the end of the short edge.',tilt};
+  if(tilt>0.08)return {ok:false,reason:'The card looks distorted by about '+Math.round(tilt*100)+' %: the photo is taken at an angle. Retake it from straight above.',tilt};
+ }
+ const ratio=gap/long;
+ if(ratio>3)return {ok:false,reason:'The holes are more than three card widths apart. Use a ruler or caliper instead.'};
+ const mm=ratio*CARD_WIDTH_MM;
+ // Two clicks per distance, each off by up to `click` px, plus the measured card distortion
+ // (at least 1 %, or 2 % when it could not be measured) for the card not lying in the handle plane.
+ const placement=tilt===null?0.02:Math.max(0.01,tilt);
+ const relative=Math.hypot(2*click/long,2*click/gap)+placement;
+ const error=Math.min(5,Math.max(0.5,Math.ceil(mm*relative*10)/10));
+ return {ok:true,spacing:Math.round(mm*10)/10,error,method:PHOTO_METHOD,referenceMm:CARD_WIDTH_MM,tilt};
+}
 // Snapshot of manufacturer facts, not a component tolerance or fit certificate.
 const oemSource='https://www.hafele.com/us/en/product/pull-vogue/P-00853579/';
 const oemInventory=Object.freeze([
@@ -174,7 +220,7 @@ const oemInventory=Object.freeze([
 ].map(x=>Object.freeze({...x,source:oemSource,tolerance:null,panelThickness:null})));
 function evaluateOEM(raw={},kind='self-reported'){
  const spacing=num(raw.spacing,.1,2000),error=num(raw.error,.1,5);
- const source=['Caliper','Ruler'].includes(raw.method)?raw.method:null;
+ const source=['Caliper','Ruler',PHOTO_METHOD].includes(raw.method)?raw.method:null;
  const thread=['M4','M5','8-32'].includes(raw.thread)?raw.thread:null;
  const threadSource=['Screw gauge','Part marking'].includes(raw.threadSource)?raw.threadSource:null;
  const evidence={spacing,error,source,thread,threadSource};
@@ -198,7 +244,7 @@ function oemReceipt(r){
  'Manufacturer source: '+oemSource,
  'Nominal shortlist only; not a fit decision. Verify panel thickness, screw length, mounting clearance, actual condition, and tolerance with the specific part. No physical fit verified. No savings estimated.'].join('\n')+'\n';
 }
-const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
+const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt,photoMeasure,PHOTO_METHOD,CARD_WIDTH_MM,CARD_HEIGHT_MM};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
 })(globalThis);
 </script><script>const E=PP,$=id=>document.getElementById(id);
 let c=E.cases[0], index=0, measurements={};
@@ -272,6 +318,7 @@ render();
 
 const fieldIds=['spacing','thickness','uncertainty','handle-method','thread','thread-source'];
 let handle=E.evaluateHandle(),checked=false,handleOrigin='self-reported';
+window.PartProofHandleOrigin=o=>{if(o)handleOrigin=o;return handleOrigin;};
 function readHandle(){return {spacing:$('spacing').value,thickness:$('thickness').value,error:$('uncertainty').value,method:$('handle-method').value,thread:$('thread').value,threadSource:$('thread-source').value};}
 function renderHandles(){
  const supported=handle.candidates.filter(c=>c.verdict==='match').length;
@@ -309,6 +356,7 @@ $('save-handle').onclick=()=>{
 };
 const oemFields=['oem-spacing','oem-error','oem-method','oem-thread','oem-thread-source'];
 let oemReport=E.evaluateOEM(),oemChecked=false,oemOrigin='self-reported';
+window.PartProofOemOrigin=o=>{if(o)oemOrigin=o;return oemOrigin;};
 function readOEM(){return {spacing:$('oem-spacing').value,error:$('oem-error').value,method:$('oem-method').value,thread:$('oem-thread').value,threadSource:$('oem-thread-source').value};}
 function renderOEM(){
  $('oem-result').textContent=!oemChecked?'No committed reading: screen the references.':oemReport.kind.toUpperCase()+' · '+oemReport.candidates.filter(x=>x.verdict==='shortlist').length+' nominal shortlist candidate(s). No verified fit.';
@@ -327,4 +375,131 @@ $('oem-example').onclick=()=>{oemOrigin='sample';['128','0.3','Caliper','M4','Sc
 $('oem-reset').onclick=()=>{oemOrigin='self-reported';oemFields.forEach(id=>{$(id).value='';});oemReport=E.evaluateOEM();oemChecked=false;renderOEM();$('oem-spacing').focus();};
 $('oem-download').onclick=()=>{if(!oemChecked)return;const url=URL.createObjectURL(new Blob([E.oemReceipt(oemReport)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='partproof-manufacturer-screen.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('oem-status').textContent='Manufacturer screen downloaded.';};
 $('device').onchange();
+</script><script>// Photo measurement: scale from a card's long edge, then two hole centres. Runs entirely in the page.
+(()=>{
+const E=PP,$=id=>document.getElementById(id);
+const canvas=$('photo-canvas'),ctx=canvas.getContext('2d');
+const steps=['Click a corner of the card.','Click the next corner along the card\u2019s long edge.','Click the next corner along the short edge.','Click the centre of the first screw hole.','Click the centre of the second screw hole.'];
+const N=steps.length,CARD=3;
+let image=null,marks=[],reading=null,simulated=false;
+
+function view(){
+ const b=canvas.getBoundingClientRect(),k=Math.min(b.width/canvas.width,b.height/canvas.height)||1;
+ return {k,left:b.left+(b.width-canvas.width*k)/2,top:b.top+(b.height-canvas.height*k)/2};
+}
+function displayScale(){return 1/view().k;}
+function setBig(on){$('photo-stage').classList.toggle('big',on);draw();if(on)canvas.focus();}
+function draw(){
+ if(!image)return;
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ const s=displayScale(),r=6*s;
+ ctx.lineWidth=2.5*s;
+ const pair=(a,b,colour)=>{if(!a||!b)return;ctx.strokeStyle=colour;ctx.setLineDash([8*s,6*s]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);};
+ pair(marks[0],marks[1],'#7fd3ff');pair(marks[1],marks[2],'#7fd3ff');pair(marks[3],marks[4],'#eaff69');
+ marks.forEach((m,i)=>{
+  const colour=i<CARD?'#7fd3ff':'#eaff69';
+  ctx.strokeStyle='#141a16';ctx.fillStyle=colour;ctx.beginPath();ctx.arc(m.x,m.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(m.x-r*2,m.y);ctx.lineTo(m.x+r*2,m.y);ctx.moveTo(m.x,m.y-r*2);ctx.lineTo(m.x,m.y+r*2);ctx.strokeStyle=colour;ctx.lineWidth=1.2*s;ctx.stroke();ctx.lineWidth=2.5*s;
+ });
+}
+let hover=null;
+function loupe(){
+ if(!hover||!$('photo-stage').classList.contains('big'))return;
+ const s=displayScale(),R=70*s,Z=4,src=R/Z,cx=hover.x,cy=hover.y;
+ const ox=cx<canvas.width/2?canvas.width-R*2.2:R*1.2,oy=R*1.2;
+ ctx.save();ctx.beginPath();ctx.arc(ox,oy,R,0,Math.PI*2);ctx.clip();
+ ctx.drawImage(image,(cx-src)*image.naturalWidth/canvas.width,(cy-src)*image.naturalHeight/canvas.height,2*src*image.naturalWidth/canvas.width,2*src*image.naturalHeight/canvas.height,ox-R,oy-R,2*R,2*R);
+ ctx.restore();ctx.strokeStyle='#eaff69';ctx.lineWidth=2*s;ctx.beginPath();ctx.arc(ox,oy,R,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(ox-R*.3,oy);ctx.lineTo(ox+R*.3,oy);ctx.moveTo(ox,oy-R*.3);ctx.lineTo(ox,oy+R*.3);ctx.lineWidth=1*s;ctx.stroke();
+}
+canvas.addEventListener('mousemove',e=>{if(!image)return;const v=view();hover={x:(e.clientX-v.left)/v.k,y:(e.clientY-v.top)/v.k};draw();loupe();});
+canvas.addEventListener('mouseleave',()=>{hover=null;draw();});
+function update(){
+ $('photo-undo').disabled=!marks.length;
+ reading=null;$('photo-use').disabled=true;$('photo-oem').disabled=true;
+ const out=$('photo-result');out.className='photo-result';out.textContent='';
+ if(!image){$('photo-step').textContent='Choose a photo to start.';return;}
+ if(marks.length<N){$('photo-bar-step').textContent=steps[marks.length]+' ('+(marks.length+1)+'/'+N+')';$('photo-step').textContent=(simulated?'SIMULATED PHOTO \u00b7 ':'')+'Step '+(marks.length+1)+' of '+N+': '+steps[marks.length];draw();return;}
+ draw();
+ const r=E.photoMeasure({card:marks.slice(0,CARD),holes:marks.slice(CARD),clickPx:Math.max(...marks.map(m=>m.p))*1.5});
+ $('photo-step').textContent=(simulated?'SIMULATED PHOTO \u00b7 ':'')+'All '+N+' marks placed.';
+ if(!r.ok){out.classList.add('bad');out.textContent=r.reason;return;}
+ reading=r;out.classList.add('ok');
+ out.textContent='Hole spacing \u2248 '+r.spacing+' \u00b1 '+r.error+' mm (card distortion '+(r.tilt*100).toFixed(1)+' %). Enough to rule out a clearly different size; confirming a 1 mm band still needs a caliper.';
+ $('photo-use').disabled=false;$('photo-oem').disabled=false;
+}
+function load(src,isSimulated){
+ const img=new Image();
+ img.onload=()=>{
+  const max=2000,k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.round(img.naturalWidth*k);canvas.height=Math.round(img.naturalHeight*k);
+  image=img;marks=[];simulated=isSimulated;$('photo-stage').hidden=false;update();setBig(true);
+ };
+ img.onerror=()=>{$('photo-step').textContent='This file could not be opened as an image.';};
+ img.src=src;
+}
+$('photo-file').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);load(url,false);
+});
+canvas.addEventListener('click',e=>{
+ if(!image||marks.length>=N)return;
+ const v=view(),x=(e.clientX-v.left)/v.k,y=(e.clientY-v.top)/v.k;
+ if(x<0||y<0||x>canvas.width||y>canvas.height)return;
+ marks.push({x,y,p:Math.max(1,1/v.k)});if(marks.length===N)setBig(false);
+ update();
+});
+$('photo-undo').addEventListener('click',()=>{marks.pop();update();if(marks.length<N)setBig(true);});
+$('photo-bar-undo').addEventListener('click',()=>{marks.pop();update();});
+$('photo-close').addEventListener('click',()=>setBig(false));
+canvas.tabIndex=0;
+canvas.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){setBig(false);return;}
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!d||!marks.length)return;e.preventDefault();
+ const m=marks[marks.length-1];m.x+=d[0];m.y+=d[1];m.p=1;update();
+});
+$('photo-use').addEventListener('click',()=>{
+ if(!reading)return;
+ const origin=simulated?'sample':'self-reported';
+ // Same provenance rule as the rest of the bench: a simulation cannot become a self-reported reading.
+ const hasSimulation=window.PartProofHandleOrigin()==='sample';
+ if(!simulated&&hasSimulation){$('photo-result').className='photo-result bad';$('photo-result').textContent='Reset the simulated example before using a real photo.';return;}
+ $('spacing').value=reading.spacing;$('uncertainty').value=reading.error;$('handle-method').value=E.PHOTO_METHOD;
+ window.PartProofHandleOrigin(origin);
+ for(const id of ['spacing','uncertainty','handle-method'])$(id).dispatchEvent(new Event('input',{bubbles:true}));
+ $('photo-result').textContent+=' Copied to the form: add thickness and thread, then run the checks.';
+ $('photo-use').disabled=true;$('thickness').focus();
+});
+$('photo-oem').addEventListener('click',()=>{
+ if(!reading)return;
+ const dev=$('device');dev.value='oem';dev.dispatchEvent(new Event('change'));
+ $('oem-reset').click();
+ $('oem-spacing').value=reading.spacing;$('oem-error').value=reading.error;$('oem-method').value=E.PHOTO_METHOD;
+ window.PartProofOemOrigin&&window.PartProofOemOrigin(simulated?'sample':'self-reported');
+ $('oemform').requestSubmit();
+ $('oem-thread').focus();
+});
+$('photo-sample').addEventListener('click',()=>load(samplePhoto(),true));
+window.addEventListener('resize',draw);
+
+// A drawn stand-in photo for people without a card at hand: card and handle at the same, known scale.
+function samplePhoto(){
+ const W=1600,H=1000,px=7.2,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const wood=g.createLinearGradient(0,0,W,H);wood.addColorStop(0,'#c99a63');wood.addColorStop(1,'#a8784a');g.fillStyle=wood;g.fillRect(0,0,W,H);
+ g.globalAlpha=.18;g.strokeStyle='#6b4423';for(let y=10;y<H;y+=23){g.lineWidth=1+((y*7)%5);g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=80)g.lineTo(x,y+Math.sin((x+y)/140)*6);g.stroke();}g.globalAlpha=1;
+ const holeA=430,holeB=holeA+96*px,hy=330;
+ g.fillStyle='#3b2a1c';g.globalAlpha=.25;g.fillRect(holeA-40,hy-118,holeB-holeA+80,150);g.globalAlpha=1;
+ g.strokeStyle='#d9dcdf';g.lineWidth=34;g.lineCap='round';g.lineJoin='round';
+ g.beginPath();g.moveTo(holeA,hy);g.lineTo(holeA,hy-90);g.lineTo(holeB,hy-90);g.lineTo(holeB,hy);g.stroke();
+ g.strokeStyle='#f4f6f7';g.lineWidth=10;g.beginPath();g.moveTo(holeA-8,hy-8);g.lineTo(holeA-8,hy-95);g.lineTo(holeB-8,hy-95);g.stroke();
+ for(const x of [holeA,holeB]){g.fillStyle='#8d9196';g.beginPath();g.arc(x,hy,13,0,7);g.fill();g.strokeStyle='#5d6166';g.lineWidth=3;g.beginPath();g.moveTo(x-8,hy);g.lineTo(x+8,hy);g.stroke();}
+ const cw=85.6*px,ch=53.98*px,cx=420,cy=520;
+ g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;g.shadowOffsetY=8;g.fillStyle='#24456b';g.beginPath();g.roundRect(cx,cy,cw,ch,22);g.fill();g.restore();
+ g.fillStyle='#e9c46a';g.beginPath();g.roundRect(cx+48,cy+120,64,50,8);g.fill();
+ g.fillStyle='rgba(255,255,255,.85)';g.font='600 34px system-ui';g.fillText('STUDENT CARD',cx+48,cy+70);g.font='28px ui-monospace,monospace';g.fillText('0000 0000 0000',cx+48,cy+260);
+ g.fillStyle='rgba(20,26,22,.78)';g.fillRect(0,H-44,W,44);g.fillStyle='#eaff69';g.font='600 22px ui-monospace,monospace';g.fillText('SIMULATED PHOTO \u00b7 card 85.6 mm and handle drawn at the same scale',24,H-15);
+ return c.toDataURL('image/jpeg',.9);
+}
+})();
 </script></body></html>

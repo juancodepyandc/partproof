@@ -138,3 +138,32 @@ test('a photo reading is evidence, but too coarse to confirm a 1 mm band',()=>{
  const o=P.evaluateOEM({spacing:String(r.spacing),error:String(r.error),method:r.method,thread:'M4',threadSource:'Screw gauge'});
  a.equal(o.candidates.find(c=>c.id==='155.00.041').verdict,'conflict');
 });
+test('the third card corner catches a photo taken at an angle',()=>{
+ const W=P.CARD_WIDTH_MM*7,H=P.CARD_HEIGHT_MM*7;
+ const flat=P.photoMeasure({card:[{x:100,y:500},{x:100+W,y:500},{x:100+W,y:500-H}],holes:[{x:0,y:0},{x:96*7,y:0}]});
+ a.equal(flat.ok,true);a.equal(flat.spacing,96);a.ok(flat.tilt<0.005);
+ const squashed=P.photoMeasure({card:[{x:100,y:500},{x:100+W,y:500},{x:100+W,y:500-H*0.85}],holes:[{x:0,y:0},{x:96*7,y:0}]});
+ a.equal(squashed.ok,false);a.match(squashed.reason,/angle/);
+ const notCorner=P.photoMeasure({card:[{x:100,y:500},{x:100+W,y:500},{x:100+W-200,y:500-H}],holes:[{x:0,y:0},{x:96*7,y:0}]});
+ a.equal(notCorner.ok,false);a.match(notCorner.reason,/right-angled/);
+});
+test('photo uncertainty covers the true spacing under random rotation, scale, tilt and click noise',()=>{
+ let seed=57;const rnd=()=>((seed=(seed*1103515245+12345)%2147483648)/2147483648);
+ let covered=0,refused=0,runs=2000,widest=0;
+ for(let i=0;i<runs;i++){
+  const truth=60+rnd()*140,scale=4+rnd()*8,ang=rnd()*Math.PI*2,click=2;
+  // Out-of-plane tilt about the x axis shortens one axis by cos(t); the card is not exactly in the handle plane either.
+  const t=rnd()*0.3,depth=1+(rnd()-0.5)*0.02;
+  const proj=(x,y,k=1)=>{const X=x*scale*k,Y=y*scale*k*Math.cos(t);return {x:500+X*Math.cos(ang)-Y*Math.sin(ang),y:500+X*Math.sin(ang)+Y*Math.cos(ang)};};
+  const jitter=p=>({x:p.x+(rnd()*2-1)*click,y:p.y+(rnd()*2-1)*click});
+  const card=[proj(0,0),proj(P.CARD_WIDTH_MM,0),proj(P.CARD_WIDTH_MM,P.CARD_HEIGHT_MM)].map(jitter);
+  const holes=[proj(0,-80,depth),proj(truth,-80,depth)].map(jitter);
+  const r=P.photoMeasure({card,holes,clickPx:click});
+  if(!r.ok){refused++;continue;}
+  widest=Math.max(widest,r.error);
+  if(Math.abs(r.spacing-truth)<=r.error+0.05)covered++;
+ }
+ const accepted=runs-refused;
+ a.ok(accepted>runs*0.3,'most moderate photos are accepted ('+accepted+')');
+ a.ok(covered/accepted>=0.95,'coverage '+(covered/accepted).toFixed(3));
+});
