@@ -75,7 +75,7 @@ function intervalRow(name,value,error,limits,source){
  return {key:name,need,actual:value+' ± '+error+' mm',source,state,reason:state==='pass'?'Entire reading interval fits fixture band.':state==='fail'?'Reading interval does not overlap fixture band.':'Reading overlaps boundary; measure more precisely.'};
 }
 function evaluateHandle(raw={},kind='self-reported'){
- const source=['Caliper','Ruler','Depth gauge'].includes(raw.method)?raw.method:null;
+ const source=['Caliper','Ruler','Depth gauge',PHOTO_METHOD].includes(raw.method)?raw.method:null;
  const spacing=num(raw.spacing,.1,2000), thickness=num(raw.thickness,.1,200);
  const error=num(raw.error,.1,5);
  const thread=['M4','M5'].includes(raw.thread)?raw.thread:null;
@@ -99,6 +99,25 @@ function fullHandleReceipt(r){
  c.impact?'Illustrative scenario: €'+c.impact.reuse.toFixed(2)+' reuse vs €'+c.impact.replacement.toFixed(2)+' buy new; '+c.impact.retained+' g of salvaged part returned to use if installed.':'No reuse estimate: mismatch or unresolved evidence.']),
  'Check actual part condition, screw length, mounting clearance and suitability before installation. No physical fit was verified. No verified waste or CO₂ savings.'].join('\n')+'\n';
 }
+// Photo reading: a card of known width sets the scale; two clicked hole centres give the spacing.
+const PHOTO_METHOD='Photo, card scale';
+const CARD_WIDTH_MM=85.6; // ISO/IEC 7810 ID-1 (bank or student card), long edge
+function photoMeasure(input={}){
+ const pts=[...(input.reference||[]),...(input.holes||[])];
+ if(pts.length!==4||pts.some(q=>!q||!Number.isFinite(q.x)||!Number.isFinite(q.y)))return {ok:false,reason:'Mark both ends of the card edge and both hole centres.'};
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const ref=d(input.reference[0],input.reference[1]),gap=d(input.holes[0],input.holes[1]);
+ const click=Number.isFinite(input.clickPx)&&input.clickPx>0?input.clickPx:3;
+ if(ref<150)return {ok:false,reason:'The card is too small in the photo. Move closer so its edge spans more of the image.'};
+ if(gap<30)return {ok:false,reason:'The two hole marks are too close together.'};
+ const ratio=gap/ref;
+ if(ratio>3)return {ok:false,reason:'The holes are more than three card widths apart. Use a ruler or caliper instead.'};
+ const mm=ratio*CARD_WIDTH_MM;
+ // Two clicks per distance, each off by up to `click` px; plus 1.5 % for a card that is not exactly in the handle plane.
+ const relative=Math.hypot(2*click/ref,2*click/gap)+0.015;
+ const error=Math.min(5,Math.max(0.5,Math.ceil(mm*relative*10)/10));
+ return {ok:true,spacing:Math.round(mm*10)/10,error,method:PHOTO_METHOD,referenceMm:CARD_WIDTH_MM};
+}
 // Snapshot of manufacturer facts, not a component tolerance or fit certificate.
 const oemSource='https://www.hafele.com/us/en/product/pull-vogue/P-00853579/';
 const oemInventory=Object.freeze([
@@ -108,7 +127,7 @@ const oemInventory=Object.freeze([
 ].map(x=>Object.freeze({...x,source:oemSource,tolerance:null,panelThickness:null})));
 function evaluateOEM(raw={},kind='self-reported'){
  const spacing=num(raw.spacing,.1,2000),error=num(raw.error,.1,5);
- const source=['Caliper','Ruler'].includes(raw.method)?raw.method:null;
+ const source=['Caliper','Ruler',PHOTO_METHOD].includes(raw.method)?raw.method:null;
  const thread=['M4','M5','8-32'].includes(raw.thread)?raw.thread:null;
  const threadSource=['Screw gauge','Part marking'].includes(raw.threadSource)?raw.threadSource:null;
  const evidence={spacing,error,source,thread,threadSource};
@@ -132,5 +151,5 @@ function oemReceipt(r){
  'Manufacturer source: '+oemSource,
  'Nominal shortlist only; not a fit decision. Verify panel thickness, screw length, mounting clearance, actual condition, and tolerance with the specific part. No physical fit verified. No savings estimated.'].join('\n')+'\n';
 }
-const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
+const api={cases,check,withEvidence,impact,brief,compareHandle,handleReceipt,evaluateHandle,fullHandleReceipt,handleInventory,oemInventory,evaluateOEM,oemReceipt,photoMeasure,PHOTO_METHOD,CARD_WIDTH_MM};if(typeof module!=='undefined')module.exports=api;else root.PP=api;
 })(globalThis);

@@ -70,6 +70,7 @@ render();
 
 const fieldIds=['spacing','thickness','uncertainty','handle-method','thread','thread-source'];
 let handle=E.evaluateHandle(),checked=false,handleOrigin='self-reported';
+window.PartProofHandleOrigin=o=>{if(o)handleOrigin=o;return handleOrigin;};
 function readHandle(){return {spacing:$('spacing').value,thickness:$('thickness').value,error:$('uncertainty').value,method:$('handle-method').value,thread:$('thread').value,threadSource:$('thread-source').value};}
 function renderHandles(){
  const supported=handle.candidates.filter(c=>c.verdict==='match').length;

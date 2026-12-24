@@ -111,3 +111,30 @@ test('OEM receipt reports source, reading, conflict, remaining inspections and n
  const t=P.oemReceipt(P.evaluateOEM(reading,'sample'));
  for(const re of [/simulated/i,/128\s*±\s*0\.3 mm/i,/155\.00\.041/,/102\.12\.083/,/8-32/,/https:\/\/www\.hafele\.com/,/panel thickness/i,/screw length/i,/no physical fit/i,/no savings/i])a.match(t,re);
 });
+test('photo reading scales hole spacing from the card edge and reports its uncertainty',()=>{
+ const card=[{x:100,y:400},{x:700,y:400}]; // 600 px = 85.6 mm
+ const r=P.photoMeasure({reference:card,holes:[{x:120,y:200},{x:120+96/85.6*600,y:200}]});
+ a.equal(r.ok,true);a.equal(r.spacing,96);a.equal(r.method,P.PHOTO_METHOD);
+ a.ok(r.error>=0.5&&r.error<=5);
+ const wide=P.photoMeasure({reference:card,holes:[{x:0,y:0},{x:128/85.6*600,y:0}]});
+ a.equal(wide.spacing,128);
+});
+test('photo reading refuses unusable marks instead of guessing',()=>{
+ const card=[{x:0,y:0},{x:600,y:0}];
+ a.equal(P.photoMeasure({reference:card,holes:[{x:0,y:0}]}).ok,false);
+ a.equal(P.photoMeasure({reference:[{x:0,y:0},{x:100,y:0}],holes:[{x:0,y:0},{x:110,y:0}]}).ok,false);
+ a.equal(P.photoMeasure({reference:card,holes:[{x:0,y:0},{x:10,y:0}]}).ok,false);
+ a.equal(P.photoMeasure({reference:card,holes:[{x:0,y:0},{x:2000,y:0}]}).ok,false);
+ a.equal(P.photoMeasure({reference:card,holes:[{x:0,y:0},{x:NaN,y:0}]}).ok,false);
+});
+test('a photo reading is evidence, but too coarse to confirm a 1 mm band',()=>{
+ const card=[{x:100,y:400},{x:700,y:400}];
+ const r=P.photoMeasure({reference:card,holes:[{x:120,y:200},{x:120+96/85.6*600,y:200}]});
+ const h=P.evaluateHandle({spacing:String(r.spacing),thickness:'19',error:String(r.error),method:r.method,thread:'M4',threadSource:'Screw gauge'});
+ const by=Object.fromEntries(h.candidates.map(c=>[c.id,c.verdict]));
+ a.equal(h.evidence.source,P.PHOTO_METHOD);
+ a.equal(Object.values(by).includes('match'),false,'photo alone must not certify a fit');
+ a.equal(h.candidates.filter(c=>c.verdict==='mismatch').length>=1,true,'photo still rules out a 128 mm look-alike');
+ const o=P.evaluateOEM({spacing:String(r.spacing),error:String(r.error),method:r.method,thread:'M4',threadSource:'Screw gauge'});
+ a.equal(o.candidates.find(c=>c.id==='155.00.041').verdict,'conflict');
+});

@@ -10,10 +10,19 @@
   <label for="spacing">Hole spacing (mm)<input id="spacing" type="number" step="any" min="0.1" max="2000" placeholder="e.g. 96"></label>
   <label for="thickness">Panel thickness (mm)<input id="thickness" type="number" step="any" min="0.1" max="200" placeholder="e.g. 18"></label>
   <label for="uncertainty">Reading uncertainty (± mm)<input id="uncertainty" type="number" step="any" min="0.1" max="5" placeholder="e.g. 0.3"></label>
-  <label for="handle-method">Measurement method<select id="handle-method"><option value="">Not recorded</option><option>Caliper</option><option>Ruler</option><option>Depth gauge</option></select></label>
+  <label for="handle-method">Measurement method<select id="handle-method"><option value="">Not recorded</option><option>Caliper</option><option>Ruler</option><option>Depth gauge</option><option>Photo, card scale</option></select></label>
   <label for="thread">Existing screw thread<select id="thread"><option value="">Unknown</option><option>M4</option><option>M5</option></select></label>
   <label for="thread-source">Thread evidence<select id="thread-source"><option value="">Not recorded</option><option>Screw gauge</option><option>Part marking</option></select></label>
  </div>
+ <details class="photo" id="photo">
+  <summary><span>No caliper?</span> Measure the spacing from a photo</summary>
+  <p class="photo-help">Lay a bank or student card flat against the drawer, next to the handle, and photograph it straight on. The card's long edge (85.6 mm) sets the scale. The photo stays on this device.</p>
+  <div class="photo-actions"><label class="file">Choose photo<input type="file" id="photo-file" accept="image/*" capture="environment"></label><button type="button" id="photo-sample">Try simulated photo</button><button type="button" id="photo-undo" disabled>Undo mark</button></div>
+  <p class="photo-step" id="photo-step" role="status">Choose a photo to start.</p>
+  <div class="photo-stage" hidden id="photo-stage"><div class="photo-bar"><span id="photo-bar-step"></span><button type="button" id="photo-bar-undo">Undo</button><button type="button" id="photo-close">Done</button></div><canvas id="photo-canvas" aria-label="Photo of the handle. Click to place marks; arrow keys nudge the last mark."></canvas></div>
+  <p class="photo-result" id="photo-result" role="status"></p>
+  <button type="button" id="photo-use" disabled>Use this reading</button>
+ </details>
  <button class="primary" type="submit">Run evidence checks</button><button type="button" id="sample-spacing">Try simulated repair</button><button type="button" id="reset-spacing">Reset</button>
  <p class="footnote form-note">Leave unknown fields blank. Reset before entering your own measurements; editing a simulation keeps its simulated origin.</p>
 </form></section>
@@ -25,7 +34,7 @@
 <form id="oemform"><div class="measurement-grid">
 <label for="oem-spacing">Hole spacing (mm)<input type="number" step="any" min=".1" max="2000" id="oem-spacing"></label>
 <label for="oem-error">Reading uncertainty (± mm)<input type="number" step="any" min=".1" max="5" id="oem-error"></label>
-<label for="oem-method">Measurement method<select id="oem-method"><option value="">Unknown</option><option>Caliper</option><option>Ruler</option></select></label>
+<label for="oem-method">Measurement method<select id="oem-method"><option value="">Unknown</option><option>Caliper</option><option>Ruler</option><option>Photo, card scale</option></select></label>
 <label for="oem-thread">Existing thread<select id="oem-thread"><option value="">Unknown</option><option>M4</option><option>M5</option><option value="8-32">#8-32</option></select></label>
 <label for="oem-thread-source">Thread evidence<select id="oem-thread-source"><option value="">Unknown</option><option>Screw gauge</option><option>Part marking</option></select></label>
 </div><button type="submit" class="primary">Screen references</button><button type="button" id="oem-example">Try simulated 128 mm M4</button><button type="button" id="oem-reset">Reset</button></form>
@@ -36,4 +45,4 @@
 <section class="panel proof"><div class="panelhead"><p class="kicker">03 / THE PROOF</p><div id="outcome" class="outcome" role="status"></div><h2 id="pname"></h2></div>
 <table><thead><tr><th>Requirement</th><th>Target</th><th>Candidate</th></tr></thead><tbody id="evidence"></tbody></table><form id="verify" hidden><label id="measurelabel" for="measurement"></label><input id="measurement" required><label class="sr" for="method">Measurement source</label><select required id="method"><option value="">Record method</option><option>Caliper</option><option>Depth gauge</option><option>Thread gauge</option><option>Stamp / label</option></select><button type="submit">Record locally</button><button type="button" class="forget" id="forget">Clear</button><p id="measurementMsg" role="status"></p></form>
 <div id="metrics" class="metrics"></div><div class="footnote" id="footnote"></div><button id="save">↓ Download bench receipt</button><span id="download" role="status"></span></section></div><footer><span>PARTPROOF / GENHACKS</span><span>Illustrative mechanical fit screening. A staff member must confirm real measurements and suitability.</span></footer></main>
-<script src="engine.js"></script><script src="ui.js"></script></body></html>
+<script src="engine.js"></script><script src="ui.js"></script><script src="photo.js"></script></body></html>
