@@ -25,7 +25,7 @@ Two drawer handles can look identical online and still be 32 mm apart at the scr
 Lay any card in the standard bank-card size (ISO/IEC 7810 ID-1, 85.6 × 53.98 mm) flat beside the handle and photograph it straight on. Mark three corners of the card, then both screw-hole centres. A loupe helps place each mark, and the arrow keys nudge the last one.
 
 - **The card is the ruler.** Its long edge gives the scale.
-- **The third corner is a check.** If the corner is not square or the card's proportions are off, the photo was taken at an angle, and PartProof refuses it instead of guessing.
+- **The third corner is a check.** If the corner is not square or the card's proportions are off, the photo was taken at an angle, and PartProof refuses it instead of guessing. A reading too uncertain to be useful (more than ±5 mm, for example a long span measured from far away) is refused too.
 - **The uncertainty is honest.** Click precision and card distortion widen the interval, usually to about ±2 mm. A randomised test (2,000 simulated photos with rotation, tilt, depth error and click noise) checks that the true spacing stays inside the stated interval at least 95 % of the time.
 - **It narrows, it does not confirm.** ±2 mm is enough to rule out a 128 mm look-alike, or to shortlist Häfele references, but not to confirm a 1 mm acceptance band. The bench still asks for a caliper before it supports a fit.
 - **The photo stays on your device.** It is read in the browser and never uploaded.
@@ -34,7 +34,7 @@ Lay any card in the standard bank-card size (ISO/IEC 7810 ID-1, 85.6 × 53.98 mm
 Plain HTML, CSS and JavaScript. There are no dependencies, no account, no backend and no tracking. The rules live in `engine.js` and are deterministic. `ui.js` renders them. The app works offline when opened from disk, and nothing you type leaves the browser.
 
 ```sh
-node --test test.cjs   # 24 tests: verdict paths, uncertainty, provenance, receipts, photo scale
+node --test test.cjs   # 25 tests: verdict paths, uncertainty, provenance, receipts, photo scale
 ```
 
 ## Limits

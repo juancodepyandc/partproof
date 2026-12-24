@@ -208,7 +208,9 @@ function photoMeasure(input={}){
  // (at least 1 %, or 2 % when it could not be measured) for the card not lying in the handle plane.
  const placement=tilt===null?0.02:Math.max(0.01,tilt);
  const relative=Math.hypot(2*click/long,2*click/gap)+placement;
- const error=Math.min(5,Math.max(0.5,Math.ceil(mm*relative*10)/10));
+ const raw=Math.ceil(mm*relative*10)/10;
+ if(raw>5)return {ok:false,reason:'Too uncertain (about ± '+raw+' mm). Take the photo closer and straight on, with the card next to the holes.',spacing:Math.round(mm*10)/10,error:raw,tilt};
+ const error=Math.max(0.5,raw);
  return {ok:true,spacing:Math.round(mm*10)/10,error,method:PHOTO_METHOD,referenceMm:CARD_WIDTH_MM,tilt};
 }
 // Snapshot of manufacturer facts, not a component tolerance or fit certificate.

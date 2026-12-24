@@ -167,3 +167,9 @@ test('photo uncertainty covers the true spacing under random rotation, scale, ti
  a.ok(accepted>runs*0.3,'most moderate photos are accepted ('+accepted+')');
  a.ok(covered/accepted>=0.95,'coverage '+(covered/accepted).toFixed(3));
 });
+
+test('a photo reading too uncertain for the form is refused, not silently capped', () => {
+ const r = P.photoMeasure({card:[{x:1500,y:517},{x:2015,y:535},{x:2000,y:853}],holes:[{x:811,y:336},{x:770,y:1462}],clickPx:3});
+ a.equal(r.ok, false);
+ a.ok(r.error > 5 && /Too uncertain/.test(r.reason));
+});
