@@ -1,35 +1,34 @@
-# PartProof · The second-life bench
-A local-first compatibility checkpoint for school makerspaces. **A spare that looks right is not automatically a spare that fits.**
+# PartProof · Looks right. Does it fit?
 
-Open `index.html` in a browser. No sign-in, builds, API keys, dependencies, uploads, analytics or real inventory integrations. The four app files can also be hosted unchanged on any static host. Open dev tools and disable networking: the demo still works when opened directly from disk. The schematic is original inline SVG.
+**Check whether a spare part really fits before you buy it, or before you throw a salvaged one away.**
+
+Two drawer handles can look identical online and still be 32 mm apart at the screw holes. The wrong order costs money and delivery time. Worse, it often ends with a repairable drawer, knob or caster being replaced instead of fixed. PartProof is a small repair bench for school makerspaces, repair cafés and home repairers. It makes the fit decision explicit. You measure what matters, compare candidates, and keep a record of why a part was accepted or rejected.
+
+**Live demo:** https://juancodepyandc.github.io/partproof/ · **Video:** on the [Devpost page](https://devpost.com/software/partproof)
 
 ## Try it in 30 seconds
-1. Switch to Bench dial to see the salvaged D-shaft part. Inspect all four matching rows. The illustrative decision is €1.50 reuse vs €7.50 buying new, with a 13 g salvaged part returned to use if installed.
-2. Select R-06. It has the same 6 mm bore, but the round profile fails. A named constraint, not a similarity score, changes the verdict.
-3. Select U-06. The profile matches but the insertion depth was not recorded. The system asks for measurement, withholds the impact estimate and records the unknown in the bench receipt.
-4. Record depth 13.5 mm with the Depth gauge method. The app rechecks the spare and identifies that measurement as self-reported. Delete the record to return to the unknown state. Save the receipt. Try enclosure feet and cart casters to see the same decision logic used on two other compatibility constraints.
+1. Open the demo. It starts on **Drawer handle · Screw spacing**.
+2. Choose **Try simulated repair**. Three spares are checked against 96 mm spacing, M4 thread and 19 mm panel thickness. One is supported. The 128 mm look-alike and the M5 variant are rejected, each with the exact reason.
+3. Change any value. The verdict is withdrawn until you run the checks again. A stale result never stays on screen.
+4. Choose **Manufacturer references · Häfele Vogue**. Your reading is screened against three real catalogue references (96 mm M4, 128 mm M4, 128 mm #8-32).
+5. Open the knob, rubber-foot or caster cases. The same evidence logic runs on other kinds of constraint.
 
-All the readings, inventory, sources and prices shown are **synthetic fixture data**. Source labels describe the hypothetical measurement method, not field validation or a manufacturer guarantee. Compare scope: cost is illustrative unit part cost with a common fixture labor allowance, not a quote, and retained mass is not measured waste avoided, avoided production waste or CO₂. This does not instruct users to open or repair a powered device. A staff member must verify the condition, dimensions and suitability of any real part.
+## How it decides
+- **A mismatch beats similarity.** One failed dimension rejects a part, however close it looks.
+- **Unknown is not a match.** A missing measurement, or one without a recorded method, asks for evidence instead of guessing.
+- **Uncertainty is explicit.** A reading is an interval (value ± uncertainty). It passes only if the whole interval sits inside the acceptance band. If it overlaps the boundary, the app asks for a more precise measurement.
+- **Receipts are honest.** The downloadable receipt records each reading, its source, and whether it was simulated or entered by you.
+- **Costs and mass are illustrative.** They appear only when every check passes, and are never presented as verified CO₂ or waste savings.
 
-## Verification
-Run `node --test test.cjs`. Eight tests cover the handle and the three status paths for all three cases, withholding impact estimates for ambiguous or incompatible parts, truthful receipt generation, failure dominating uncertainty, and unrecorded sources never counting as evidence.
+## Build
+Plain HTML, CSS and JavaScript. There are no dependencies, no account, no backend and no tracking. The rules live in `engine.js` and are deterministic. `ui.js` renders them. The app works offline when opened from disk, and nothing you type leaves the browser.
 
-## Contest
-Built for **GenHacks, Healthcare & Environmental track**. Directed by Juan David Rabuteau. ChatGPT contributed substantially to the project code, interface and tests; no generative AI service runs inside the app. The official submission calls for a public source link and a video of up to three minutes on YouTube or Vimeo with embedding enabled. See [GenHacks requirements](https://genhacks-open.devpost.com/) and [rules](https://genhacks-open.devpost.com/rules).
+```sh
+node --test test.cjs   # 19 tests: verdict paths, uncertainty, provenance, receipts
+```
 
-## New in V2: Drawer handle
-The app opens on the **Drawer handle** case. A missing measurement blocks both candidates. Enter a centre-to-centre measurement and choose **Check measurement**, or choose **Try 96 mm sample** for a clearly labelled simulation. The table compares illustrative 96 mm and 128 mm variants based on common spacings documented by [IKEA](https://www.ikea.com/ch/en/cat/kitchen-knobs-handles-16298/). No physical input was supplied for this demo; the handle mode does not store a user's reading after the tab is closed. **Download handle receipt** records the source and mismatch. The other three cases remain selectable. A matching spacing is not an installation guarantee.
+## Limits
+The fixture cases (bands, prices, masses) are synthetic examples. The Häfele mode uses only nominal spacing and thread facts from the [manufacturer page](https://www.hafele.com/us/en/product/pull-vogue/P-00853579/), checked on 23 December 2026. It does not use tolerances, stock or prices. PartProof screens a part; it does not certify physical fit. Check the condition, screw length and clearance before installing.
 
-## V3 development milestone
-
-The drawer checks three independently meaningful dimensions: centre spacing with an explicit uncertainty interval, screw thread with a recorded source, and panel thickness. A sample is labelled simulated. Real entries are self-reported, not physical verification. Synthetic acceptance bands are deliberately not manufacturer specifications. A mismatch dominates a missing or overlapping measurement; an overlapping boundary requests a more precise measurement. Editing invalidates the displayed result and disables receipt export until recalculation. Conditional cost and mass figures are illustrative and never claim verified waste avoidance. The original three bench cases and local evidence recording remain available.
-
-Run `node --test test.cjs` (13 tests). The accompanying browser QA verifies desktop/mobile-emulated workflows, stale result invalidation, proof export, and local provenance persistence.
-
-## V4 development milestone
-The new **Manufacturer references · Häfele Vogue** mode is separate from the unchanged V3 fixture demonstration. It uses three real nominal reference facts checked on 23 December 2026: 155.00.040 (96 mm M4), 155.00.041 (128 mm M4), and 102.12.083 (128 mm #8-32). [Manufacturer source](https://www.hafele.com/us/en/product/pull-vogue/P-00853579/). The source documents the thread exception; physical compatibility remains unverified. A shortlist means only nominal spacing inside the self-reported uncertainty interval plus the same reported thread; a nominal discrepancy is not a measured tolerance rejection. No manufacturer's tolerance, panel thickness, fit, availability, environmental saving or cost is inferred. The simulation remains explicitly marked even after an edited rerun; reset is necessary before entering self-reported measurements. All changes invalidate the committed evidence. A plain-text documentary receipt is saved locally. The earlier V3 video demonstrated only the fixture workflow.
-
-Run `node --test test.cjs` (19 tests, including six newly added documentary regression tests). Both entries continue to work offline.
-
-## V4.1 release candidate
-The same simulation provenance guard now extends to the original drawer-handle fixture mode. Editing and rechecking an illustrative example retains its simulated origin; reset clears all fields and enables independently entered self-reported readings. No fixtures, acceptance bands, calculations, source facts or verdict logic were changed.
+## Contest and tools
+Built for GenHacks 2026, Healthcare & Environmental track, by Juan David Rabuteau. As the rules ask, the tools used are listed: ChatGPT and Claude helped write code, interface and tests, and ElevenLabs voiced the demo video. No AI runs inside the app; every decision comes from the explicit rules above.
